@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>法人税 周回表</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="周回表"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="robots" content="noindex"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet"><style id="css">
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>法人税 周回表</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="周回表"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="robots" content="noindex"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet"><style id="css">
 /* VOICE: 静かで実務的。毎晩触る道具として、迷わず一手で記録できること
    IDEA: 手書きの「理論周回表」ノート。罫線の紙に、日付を丸で囲んだ判を押していく
    PICTURE: 全94題を章ごとに並べた升目。周回が増えるほど濃くなり、空白が一目で分かる
@@ -162,6 +162,9 @@ textarea{width:100%;min-height:84px;font:16px/1.5 inherit;font-family:inherit;pa
 #syncDlg dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 16px;font-size:15px}#syncDlg dt{color:var(--mute)}#syncDlg dd{margin:0;word-break:break-all}
 .sdb{display:flex;flex-wrap:wrap;gap:8px}.sdb button{min-height:46px;padding:0 16px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);font-size:15px}
 #sdPush{background:var(--ink)!important;color:var(--bg);border-color:var(--ink)!important;font-weight:700}
+:root{--tabh:calc(62px + env(safe-area-inset-top,0px))}
+#tabs{padding-top:env(safe-area-inset-top,0px)}
+#setup,#splash{padding-top:env(safe-area-inset-top,0px)}
 </style></head><body class="booting">
 <nav id="tabs" aria-label="理論と計算の切り替え"><button data-tab="r">理論</button><button data-tab="k">計算</button><button data-tab="v">復習リスト</button><button data-tab="c">カレンダー</button><button id="sync" aria-label="バックアップの状態">☁︎</button><button id="totop" aria-label="ページの一番上へ" hidden>↑</button></nav>
 <div id="app">
@@ -206,5 +209,5 @@ textarea{width:100%;min-height:84px;font:16px/1.5 inherit;font-family:inherit;pa
 <div class="sdb"><button id="sdPush" type="button">今すぐバックアップ</button><button id="sdSetup" type="button">接続設定をやり直す</button><button id="sdClose" type="button">閉じる</button></div>
 </dialog>
 
-<script>window.HJV="1"</script><script src="boot.js?v=1"></script>
+<script>window.HJV="2"</script><script src="boot.js?v=2"></script>
 </body></html>
