@@ -32,11 +32,11 @@ T.forEach(t=>{const o=get(t.id);const n=o.c+o.d.length;if(n)started++;rounds+=n;
 $('#stats').innerHTML=[[started+'<small style="font-size:.5em;color:var(--mute)"> / '+T.length+'</small>','着手済み'],[rounds,'延べ周回'],[week,'この7日間'],[day,'今日']].map(s=>'<div class="stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>').join('');
 const gcol=(a,b)=>'<div class="gc">'+CH.slice(a,b).map((c,k)=>{const i=a+k;return '<div class="g"><span class="gl">'+(i+1)+'</span><div class="cs">'+T.filter(t=>t.ch===i).map(t=>{const n=tot(t.id),o=get(t.id);return '<button class="cell'+(n?(n>=4?' ok':' r'+n):' z')+(o.p?' lp':'')+'" data-jump="'+t.id+'" title="'+t.id+'" aria-label="'+t.id+' '+n+'回">'+n+'</button>'}).join('')+'</div></div>'}).join('')+'</div>';
 $('#grid').innerHTML=gcol(0,9)+gcol(9,18);
-const h=S.h||[],ub=$('#ub');ub.disabled=!h.length;ub.title=h.length?'取り消し対象：'+h[h.length-1].m:'';
+
 document.querySelectorAll('#seg [data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));
 
 {const wl=wsel.length?wsel.map(x=>x==='未'?'未設定':x).join('・'):'すべて';$('#wbtn').textContent='重さ：'+wl+' ▾';$('#wbtn').setAttribute('aria-pressed',wsel.length>0);document.querySelectorAll('#wpop [data-wf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wf===''?!wsel.length:wsel.includes(b.dataset.wf)))}
-$('#rmin').textContent=rmin;$('#rmax').textContent=rmax>=99?'上限なし':rmax;document.querySelectorAll('#rng [data-rp]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rp===rmin+'-'+rmax));
+$('#rmin').textContent=rmin;$('#rmax').textContent=rmax>=99?'上限なし':rmax;{const FL={todo:'未着手',stale:'回転待ち',done:'着手済',dead:'期限切れ'},a=[];if(FL[f])a.push(FL[f]);if(wsel.length)a.push('重さ：'+wsel.map(x=>x==='未'?'未設定':x).join('・'));if(rmin>0||rmax<99)a.push(rmin+'〜'+(rmax>=99?'':rmax)+'回');$('#fsum').textContent=a.length?a.join('／'):'条件なし';$('#fbtn').setAttribute('aria-pressed',String(a.length>0))}
 $('#chips').innerHTML=CH.map((c,i)=>'<button data-ch="'+i+'">'+(i+1)+' '+c[0]+'</button>').join('');
 let html='';
 CH.forEach((c,i)=>{const all=T.filter(t=>t.ch===i);const rows=all.filter(vis);if(!rows.length)return;
@@ -76,6 +76,7 @@ for(let dd=1;dd<=dim;dd++){const d=calY+'-'+pad(calM+1)+'-'+pad(dd),w=new Date(c
 $('#sheet').innerHTML='<button class="close" data-act="close">閉じる</button><h3>'+id+'　'+esc(t.n)+'</h3><div class="sub">日付を押すと記録されます（次で'+(o.c+o.d.length+1)+'回目）。赤丸の記録済の日付を押すと外せます。</div>'
 +'<h4>すぐ選ぶ</h4><div class="pk">'+q+'</div>'
 +'<h4>カレンダーから選ぶ</h4><div class="cal"><div class="calh"><button data-act="cal" data-v="-1">‹ '+(pm.getMonth()+1)+'月</button><b>'+calY+'年'+(calM+1)+'月</b><button data-act="cal" data-v="1"'+(isCur?' disabled':'')+'>'+(nm.getMonth()+1)+'月 ›</button></div><div class="calg">'+WD.split('').map((w,i)=>'<span class="wdh'+(i===0?' su':i===6?' sa':'')+'">'+w+'</span>').join('')+c+'</div></div>'
++'<h4>これまでの記録（日付つき）</h4>'+(o.d.length?'<div class="pkl">'+o.d.slice().sort().map((d,i)=>[d,i]).reverse().map(([d,i])=>'<div class="pkr"><b>'+md(d)+'（'+WD[pd(d).getDay()]+'）</b><span>'+(o.c+i+1)+'回目</span><button class="btn" data-act="pkdel" data-d="'+d+'">消去</button></div>').join('')+'</div>':'<p class="sub">まだありません</p>')
 +'<div style="margin-top:12px"><button class="lnk" data-act="pkdetail">この題の詳細（回数・メモ）を開く</button></div>';
 $('#ov').classList.add('show')}
 function pickDate(id,d){const o=get(id),i=o.d.indexOf(d);pickId=null;$('#ov').classList.remove('show');
@@ -103,6 +104,7 @@ $('#app').addEventListener('click',e=>{const b=e.target.closest('button,[data-op
 if(d.rv){if(window.HJ&&HJ.kApi)HJ.kApi.toggleRv('r',d.rv);return}
 if(d.add){calY=0;pickView(d.add);return}
 if(pickId&&d.act==='cal'){const x=new Date(calY,calM+(+d.v),1);calY=x.getFullYear();calM=x.getMonth();pickView(pickId);return}
+if(pickId&&d.act==='pkdel'){const id=pickId,o=get(id),i=o.d.indexOf(d.d);if(i>=0){o.d.splice(i,1);put(id,o,id+' の '+md(d.d)+' を削除');toast(id+' の '+md(d.d)+' の記録を消しました')}pickView(id);return}
 if(pickId&&d.act==='pk'){pickDate(pickId,d.d);return}
 if(pickId&&d.act==='pkin'){const v=$('#pIn').value;if(/^\d{4}-\d\d-\d\d$/.test(v)&&v<=today())pickDate(pickId,v);return}
 if(pickId&&d.act==='pkdetail'){const id=pickId;pickId=null;sheet(id);return}
@@ -110,6 +112,8 @@ if(d.open){logOpen=false;pickId=null;sheet(d.open);return}
 if('log' in d){logView();return}
 if(d.act==='close'){closeSheet();return}
 if(d.jump){jump(d.jump);return}
+if('fbtn' in d){const x=$('#fbox');x.hidden=!x.hidden;b.setAttribute('aria-expanded',String(!x.hidden));b.textContent='フィルター '+(x.hidden?'▾':'▴');return}
+if('fclr' in d){f='all';wsel=[];rmin=0;rmax=99;render();return}
 if('wbtn' in d){$('#wpop').hidden=!$('#wpop').hidden;return}
 if('wclose' in d){$('#wpop').hidden=true;return}
 if('wf' in d){if(d.wf==='')wsel=[];else{const i=wsel.indexOf(d.wf);if(i>=0)wsel.splice(i,1);else wsel.push(d.wf);if(wsel.length===4)wsel=[]}render();return}
