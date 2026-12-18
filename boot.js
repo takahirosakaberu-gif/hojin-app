@@ -1,5 +1,5 @@
 (()=>{
-const V='8',LSR='hojin-riron-v1',LSK='hojin-keisan-v1';
+const V='9',LSR='hojin-riron-v1',LSK='hojin-keisan-v1';
 const K={gh:'hj-gh',content:'hj-content',sha:'hj-sha',last:'hj-last',pend:'hj-pend'};
 const $=s=>document.querySelector(s);
 const ST=Storage.prototype.setItem;
