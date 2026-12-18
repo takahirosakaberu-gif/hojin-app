@@ -1,5 +1,5 @@
 (()=>{
-const V='7',LSR='hojin-riron-v1',LSK='hojin-keisan-v1';
+const V='8',LSR='hojin-riron-v1',LSK='hojin-keisan-v1';
 const K={gh:'hj-gh',content:'hj-content',sha:'hj-sha',last:'hj-last',pend:'hj-pend'};
 const $=s=>document.querySelector(s);
 const ST=Storage.prototype.setItem;
@@ -37,7 +37,7 @@ function merge(d){if(!d)return;[[LSR,d.r],[LSK,d.k]].forEach(([key,o])=>{if(!o)r
 async function pull(cfg){const c=await readFile('content.json',cfg);if(!c)throw Object.assign(new Error('content.json がありません'),{status:404});put(K.content,c.data);const d=await readFile('data.json',cfg);if(d){raw(K.sha,d.sha);merge(d.data);const l=[get(LSR),get(LSK)].map(x=>x&&x.saved||0),rs=[d.data.r,d.data.k].map(x=>x&&x.saved||0);if(l[0]>rs[0]||l[1]>rs[1])raw(K.pend,String(Date.now()))}}
 // --- launch app
 function load(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src+'?v='+V;s.onload=res;s.onerror=()=>rej(new Error(src));document.body.appendChild(s)})}
-async function launch(){const c=get(K.content);window.HJBOOT={CH:c.CH,P:c.P,QM:c.QM,r:get(LSR)||{},k:get(LSK)||{v:1,t:{},saved:0}};
+async function launch(){const c=get(K.content);window.HJBOOT={CH:c.CH,P:c.P,QM:c.QM,QC:c.QC,r:get(LSR)||{},k:get(LSK)||{v:1,t:{},saved:0}};
 document.body.classList.remove('booting');$('#setup').hidden=true;
 try{await load('shell.js');await load('riron.js');await load('kmain.js')}catch(e){document.body.classList.add('booting');$('#splash').innerHTML='<p>アプリを読み込めませんでした。電波のある場所で開き直してください。</p>';return}
 status(localStorage.getItem(K.pend)?'pend':'ok');if(localStorage.getItem(K.pend))schedule(1500)}
