@@ -1,5 +1,5 @@
 {
-const BK=["1-1","1-2","2-1","2-2","別冊"];
+const BK=["1-1","1-2","2-1","2-2","別冊","理論個別","理論応用"];const isQ=t=>t.b>=5;
 const P=window.HJBOOT.P;
 const T=P.map(p=>({id:p[0]+'-'+p[1],b:p[0],no:String(p[1]),n:p[2],r:p[3]||'',tm:p[4],tot:/^総/.test(String(p[1]))}));
 const BY={};T.forEach(t=>BY[t.id]=t);
@@ -17,7 +17,9 @@ const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const md=s=>{const d=pd(s);return (d.getMonth()+1)+'/'+d.getDate()};
 const ago=s=>Math.round((pd(today())-pd(s))/864e5);
 let S=window.HJBOOT.k;
-const NEEDLOAD=!S||!S.t;if(NEEDLOAD)S={v:1,t:{},saved:0};HJ.k=()=>S;HJ.kReady=!NEEDLOAD;let mode=(HJ.tab==='v'||HJ.tab==='c')?HJ.tab:'n',arm=false;
+const NEEDLOAD=!S||!S.t;if(NEEDLOAD)S={v:1,t:{},saved:0};HJ.k=()=>S;HJ.kReady=!NEEDLOAD;let mode=(HJ.tab==='v'||HJ.tab==='c'||HJ.tab==='q')?HJ.tab:'n',arm=false,lm=mode;
+const TS=()=>mode==='q'?T.filter(isQ):T.filter(t=>!isQ(t));
+if(window.HJBOOT&&HJBOOT.QM&&!S.qs){Object.keys(HJBOOT.QM).forEach(id=>{if(!S.t[id])S.t[id]={h:[{m:HJBOOT.QM[id]}]}});S.qs=1}
 const LS='hojin-keisan-v1',UI='hojin-keisan-ui';
 let pop='',mz=null,gz=null,rz=null,cz=null,cY=0,cM=0,fg='',noSheet=false,rvf='all',rvs='no';let art=null,timer=null,dirty=false,openId=null,tt=null,fb=-1,fs='all',fr=[],srt='no',addM='○';
 {let u=S.ui||null;try{u=JSON.parse(sessionStorage.getItem(UI)||'null')||u}catch(e){}if(u){fb=u.fb??-1;fs=u.fs||'all';fr=u.fr||[];srt=u.srt||'no';fg=u.fg||'';rvf=u.rvf||'all';rvs=u.rvs||'no';const y=u.y||0;if(!window.HJ)[60,300,900].forEach(ms=>setTimeout(()=>{if(Math.abs(scrollY-y)>40)scrollTo(0,y)},ms))}}
@@ -43,13 +45,13 @@ const dnX=x=>x.k==='k'?doneK(x.id,x.a):doneR(x.id,x.a);
 function toggleRv(k,id){if(!HJ.kReady){toast('計算の記録を読み込み中です',false);return}S.rv=S.rv||[];const i=S.rv.findIndex(x=>x.k===k&&x.id===id);if(i>=0)S.rv.splice(i,1);else S.rv.push({k,id,a:today()});rvChanged(i>=0?'復習リストから外しました':'復習リストに入れました')}
 function rvChanged(msg){render();if(HJ.rApi)HJ.rApi.rerender();dirty=true;setSt(openId?'未保存（閉じると保存）':'未保存');sched();if(msg)toast(msg,false)}
 function navCount(){const b=document.querySelector('#tabs [data-tab="v"]');if(!b)return;const L=(S.rv||[]).filter(x=>x.k==='k'?BY[x.id]:(HJ.rApi&&HJ.rApi.T.some(t=>t.id===x.id)));const n=L.length,d=L.filter(dnX).length;b.textContent='復習リスト'+(n?' '+d+'/'+n:'')}
-function render(){const v=mode!=='n';$('header').hidden=v;$('.bar').hidden=v;if(mode==='v')renderRv();else if(mode==='c')renderCal();else renderMain();navCount();if(noSheet)return;if(mz)missView();else if(gz)genView();else if(rz)rView();else if(cz)cView();else if(wz)wView();else if(dz)dView()}
+function render(){const v=mode==='v'||mode==='c';$('header').hidden=v;$('.bar').hidden=v;if(mode==='v')renderRv();else if(mode==='c')renderCal();else renderMain();navCount();if(noSheet)return;if(mz)missView();else if(gz)genView();else if(rz)rView();else if(cz)cView();else if(wz)wView();else if(dz)dView()}
 function renderRv(){const ra=HJ.rApi,L=S.rv||[];
 const ks=L.filter(x=>x.k==='k'&&BY[x.id]),rs=L.filter(x=>x.k==='r'&&ra&&ra.T.some(t=>t.id===x.id));
 const n=ks.length+rs.length,done=ks.filter(dnX).length+rs.filter(dnX).length;
 const pass=x=>rvf==='all'?true:rvf==='todo'?!dnX(x):rvf==='done'?dnX(x):(x.k==='k'&&rmk(x)===rvf);
 let h='<div class="rvh"><div class="top"><h1>復習<i>リスト</i></h1><span class="st">'+(n?'済 '+done+' / '+n:'空')+'</span></div>';
-if(n){const g=(lb,a)=>{const d=a.filter(dnX).length,t=a.length;return '<div class="pg2"><span class="pl">'+lb+'</span><div class="pbar"><span style="width:'+(t?Math.round(d/t*100):0)+'%"></span></div><span class="pc">'+(t?d+' / '+t:'—')+'</span></div>'};h+='<div class="pgs">'+g('計算',ks)+g('理論',rs)+'</div>'}
+if(n){const g=(lb,a)=>{const d=a.filter(dnX).length,t=a.length;return '<div class="pg2"><span class="pl">'+lb+'</span><div class="pbar"><span style="width:'+(t?Math.round(d/t*100):0)+'%"></span></div><span class="pc">'+(t?d+' / '+t:'—')+'</span></div>'};h+='<div class="pgs">'+g('計算',ks.filter(x=>!isQ(BY[x.id])))+g('理論',rs.concat(ks.filter(x=>isQ(BY[x.id]))))+'</div>'}
 h+='<p class="sub">計算・理論の一覧で問題番号を押すとここに入ります。リストに入れた日以降に解くと番号が緑になります。リストから外すときは、一覧で番号をもう一度押すか、ここで問題を押して開く画面の「復習リストから外す」を使います。</p>';
 if(n){const all=ks.concat(rs),cnt=f=>all.filter(x=>f==='all'?true:f==='todo'?!dnX(x):f==='done'?dnX(x):(x.k==='k'&&rmk(x)===f)).length;
 h+='<div class="seg rvseg">'+[['all','すべて'],['todo','未'],['done','済'],['×','×'],['△','△'],['D','D'],['○','○']].map(f=>'<button data-rvf="'+f[0]+'" aria-pressed="'+(rvf===f[0])+'">'+(MK.includes(f[0])?dp(f[0]):f[1])+'<span class="cn">'+cnt(f[0])+'</span></button>').join('')+'<span class="sp"></span><button data-rvs="'+(rvs==='no'?'mk':'no')+'">'+(rvs==='no'?'番号順':'記号順')+' ⇅</button></div>';
@@ -151,7 +153,7 @@ const CAT=[['ki','計算個別','個'],['ks','計算総合','総'],['ra','理論
 function evs(){if(!S.ev)S.ev={'2026-12-02':['第25講'],'2026-12-05':['第26講'],'2026-12-09':['第27講'],'2026-12-12':['第28講'],'2026-12-16':['第29講'],'2026-12-19':['第30講','確認テスト④']};return S.ev}
 const evTag=s=>'<span class="cev'+(/テスト/.test(s)?' test':'')+'">'+esc(s)+'</span>';
 function calData(){const D={};const at=d=>D[d]||(D[d]={ki:[],ks:[],ra:[],rq:[]});
-T.forEach(t=>get(t.id).h.forEach(x=>{if(x.d)at(x.d)[t.tot?'ks':'ki'].push({t,m:x.m,g:x.g})}));
+T.forEach(t=>get(t.id).h.forEach(x=>{if(x.d)at(x.d)[isQ(t)?'rq':t.tot?'ks':'ki'].push({t,m:x.m,g:x.g})}));
 const ra=HJ.rApi;if(ra)ra.T.forEach(t=>ra.get(t.id).d.forEach(d=>at(d).ra.push({t})));return D}
 function renderCal(){const td=today();if(!cY){cY=+td.slice(0,4);cM=+td.slice(5,7)-1}
 const D=calData(),first=new Date(cY,cM,1),dim=new Date(cY,cM+1,0).getDate(),pre=cY+'-'+pad(cM+1)+'-';
@@ -179,12 +181,12 @@ CAT.forEach(c=>{const a=e[c[0]];h+='<h4>'+c[1]+'（'+a.length+'）</h4>';if(!a.l
 if(c[0]==='ra')h+=a.slice().sort((p,q)=>ra.T.indexOf(p.t)-ra.T.indexOf(q.t)).map(y=>'<div class="ci"><span class="bkl">'+esc(ra.CH[y.t.ch][0])+'</span><b>'+esc(y.t.id)+'</b><span class="cnm">'+esc(y.t.n)+'</span></div>').join('');
 else h+=kl(a)});
 $('#sheet').innerHTML=h;$('#ov').classList.add('show')}
-HJ.kApi={mode(x){mode=x;arm=false;render()},inRv,toggleRv,rvState};
-function renderMain(){
+HJ.kApi={mode(x){if((x==='n'||x==='q')&&x!==lm){fb=-1;lm=x}mode=x;arm=false;render()},inRv,toggleRv,rvState};
+function renderMain(){const T=TS();if(fb>=0&&!T.some(t=>t.b===fb))fb=-1;$('header h1').innerHTML=mode==='q'?'法人税法 <i>理論</i>問題集':'法人税法 <i>計算</i>周回表';
 const td=today();let st=0,hole=0,dd=0,wk=0;
 T.forEach(t=>{const o=get(t.id),l=last(t.id);if(l)st++;if(l==='×'||l==='△')hole++;if(l==='D')dd++;o.h.forEach(x=>{if(x.d&&ago(x.d)<7)wk++})});
 $('#stats').innerHTML=[[st+'<small style="font-size:.5em;color:var(--mute)"> / '+T.length+'</small>','着手済み',''],[hole,'穴（×・△）','x'],[dd,'微修正（D）','d'],[wk,'この7日間の記録','']].map(s=>'<div class="stat '+s[2]+'"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>').join('');
-$('#map').innerHTML=BK.map((b,i)=>'<div class="mrow"><span>'+b+'</span><div class="mcs">'+T.filter(t=>t.b===i).map(t=>{const l=last(t.id);return '<button class="mc '+(CLS[l]||'')+(t.tot?' tot':'')+'" data-jump="'+esc(t.id)+'" title="'+esc(b+' '+lab(t)+' '+t.n)+'" aria-label="'+esc(b+' '+lab(t)+' '+(l||'未着手'))+'"></button>'}).join('')+'</div></div>').join('');
+$('#map').innerHTML=BK.map((b,i)=>'<div class="mrow"><span>'+b+'</span><div class="mcs">'+T.filter(t=>t.b===i).map(t=>{const l=last(t.id);return '<button class="mc '+(CLS[l]||'')+(t.tot?' tot':'')+'" data-jump="'+esc(t.id)+'" title="'+esc(b+' '+lab(t)+' '+t.n)+'" aria-label="'+esc(b+' '+lab(t)+' '+(l||'未着手'))+'"></button>'}).join('')+'</div></div>').filter((_,i)=>T.some(t=>t.b===i)).join('');
 const vc=T.filter(vis).length;
 {const FS=[['all','すべて'],['xt','穴（×・△）'],['x','×'],['t','△'],['d','D'],['o','○'],['stale',STALE+'日以上空いた・日付なし'],['todo','未着手']];
 const gc=g=>T.filter(t=>get(t.id).h.some(x=>x.g.includes(g))).length;
@@ -193,7 +195,7 @@ const cb=(k,name,val,act)=>'<button class="fchip'+(act?' act':'')+'" data-pop="'
 const any=fb>=0||fr.length>0||fs!=='all'||!!fg;
 $('#sb').innerHTML=cb('b','問題集',bl,fb>=0)+cb('r','ランク',rl,fr.length>0)+cb('s','回転',sl,fs!=='all')+cb('g','ミスの型',gl,!!fg)+(any?'<button class="fclr" data-act="fclr">条件をクリア</button>':'')+'<span class="sp"></span><button data-srt="'+(srt==='no'?'pri':'no')+'">'+(srt==='no'?'番号順':'優先順')+' ⇅</button><span class="vc">'+vc+'問</span>';
 let p='';
-if(pop==='b')p=[[-1,'すべて']].concat(BK.map((b,i)=>[i,b])).map(x=>'<button data-fb="'+x[0]+'" aria-pressed="'+(fb===x[0])+'">'+x[1]+'</button>').join('');
+if(pop==='b')p=[[-1,'すべて']].concat(BK.map((b,i)=>[i,b]).filter(x=>T.some(t=>t.b===x[0]))).map(x=>'<button data-fb="'+x[0]+'" aria-pressed="'+(fb===x[0])+'">'+x[1]+'</button>').join('');
 if(pop==='r')p=['A','B','C'].map(r=>'<button data-fr="'+r+'" aria-pressed="'+fr.includes(r)+'">'+r+'ランク</button>').join('')+'<span class="hint">複数選べます</span>';
 if(pop==='s')p=FS.map(x=>'<button data-fs="'+x[0]+'" aria-pressed="'+(fs===x[0])+'">'+x[1]+'</button>').join('');
 if(pop==='g')p=[['','すべて']].concat(GEN().map(g=>[g,g+' '+gc(g)])).map(x=>'<button data-fg="'+esc(x[0])+'" aria-pressed="'+(fg===x[0])+'">'+esc(x[1])+'</button>').join('');

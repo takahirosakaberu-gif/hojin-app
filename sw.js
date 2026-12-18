@@ -1,4 +1,4 @@
-const C='hojin-5',CORE=['./','index.html','boot.js?v=5','shell.js?v=5','riron.js?v=5','kmain.js?v=5','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const C='hojin-6',CORE=['./','index.html','boot.js?v=6','shell.js?v=6','riron.js?v=6','kmain.js?v=6','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('hojin-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
