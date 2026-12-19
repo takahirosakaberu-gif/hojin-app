@@ -173,12 +173,18 @@ textarea{width:100%;min-height:84px;font:16px/1.5 inherit;font-family:inherit;pa
 .fbox .rng{margin-top:10px}
 .fclr2{min-height:44px;border:0;background:transparent;color:var(--blue);text-decoration:underline;font-size:15px;margin-left:auto}
 .pkl{border-top:1px solid var(--rule)}.pkr{display:flex;align-items:center;gap:12px;min-height:54px;border-bottom:1px solid var(--rule)}.pkr b{font-size:16px}.pkr span{color:var(--mute);font-size:14px;flex:1}
+.qgo{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin:12px 0 14px;padding:0 20px;border:1.5px solid var(--red);border-radius:16px;background:var(--paper);color:var(--ink);text-align:left}
+.qgo .qgt{font-size:19px;font-weight:700}.qgo .qgp{font-size:15px;color:var(--mute)}.qgo .qga{margin-left:auto;font-size:22px;color:var(--red)}
+.pinbar{position:fixed;left:12px;bottom:12px;z-index:60;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:22px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 6px 20px rgb(0 0 0/.25)}.pinbar button{min-height:36px;padding:0 12px;border:0;border-radius:18px;background:var(--bg);color:var(--ink);font-weight:700;font-size:14px}
+#syncDlg h3{font-size:16px;margin:18px 0 8px}.vl,.rl{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto}.vl button,.rl button{min-height:46px;text-align:left;padding:0 14px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);font-size:15px}.vl button[aria-current=true]{border-color:var(--ink);font-weight:700}
+#rsMsg{font-size:14px;color:var(--mute);margin:6px 0 0;line-height:1.6}
 </style></head><body class="booting">
-<nav id="tabs" aria-label="理論と計算の切り替え"><button data-tab="r">理論</button><button data-tab="q">理論問題集</button><button data-tab="k">計算</button><button data-tab="v">復習リスト</button><button data-tab="c">カレンダー</button><button id="sync" aria-label="バックアップの状態">☁︎</button><button id="totop" aria-label="ページの一番上へ" hidden>↑</button></nav>
+<nav id="tabs" aria-label="理論と計算の切り替え"><button data-tab="r">理論</button><button data-tab="k">計算</button><button data-tab="v">復習</button><button data-tab="c">カレンダー</button><button id="sync" aria-label="バックアップの状態">☁︎</button><button id="totop" aria-label="ページの一番上へ" hidden>↑</button></nav>
 <div id="app">
 <div class="wrap">
 <header>
 <div class="top"><h1>法人税法 <i>理論</i>周回表</h1><span class="st" id="st">読み込み中…</span></div>
+<button class="qgo" id="qgo" type="button"><span class="qgt">理論問題集</span><span class="qgp" id="qprog"></span><span class="qga">→</span></button>
 <div class="stats" id="stats"></div>
 <div class="grid" id="grid"></div>
 <div class="legend"><span>升の数字＝周回数（押すとその題へ移動）</span><span><span class="lgk" style="border-color:var(--red);background:light-dark(#fdeeea,#3a1e18)"></span>1回</span><span><span class="lgk" style="border-color:light-dark(#e8762c,#d9772f);background:light-dark(#fdf1e4,#38230f)"></span>2回</span><span><span class="lgk" style="border-color:light-dark(#d9ad14,#b8920f);background:light-dark(#fdf8dc,#30290c)"></span>3回</span><span><span class="lgk" style="border-color:light-dark(#97c459,#3b6d11);background:light-dark(#eef6e4,#1a2b10)"></span>4回以上</span><span>薄い升＝低優先</span></div>
@@ -217,8 +223,10 @@ textarea{width:100%;min-height:84px;font:16px/1.5 inherit;font-family:inherit;pa
 <dialog id="syncDlg">
 <h2>バックアップ</h2>
 <dl><dt>保存先</dt><dd id="sdRepo"></dd><dt>最後のバックアップ</dt><dd id="sdLast"></dd><dt>状態</dt><dd id="sdState"></dd><dt>アプリの版</dt><dd id="sdVer"></dd></dl>
+<h3>アプリの版を切り替える</h3><div class="vl" id="vList"><p class="sub">読み込み中…</p></div>
+<h3>記録を以前の状態に戻す</h3><div class="sdb"><button id="rsOpen" type="button">保存の履歴を表示</button></div><div class="rl" id="rList"></div><p id="rsMsg"></p>
 <div class="sdb"><button id="sdPush" type="button">今すぐバックアップ</button><button id="sdSetup" type="button">接続設定をやり直す</button><button id="sdClose" type="button">閉じる</button></div>
 </dialog>
 
-<script src="boot.js?v=11"></script>
+<script src="boot.js?v=12"></script>
 </body></html>
