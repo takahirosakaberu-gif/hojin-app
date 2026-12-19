@@ -1,0 +1,49 @@
+"""偽物のGitHub（仮データ）で、iPad mini の画面の大きさで一通り動かす確認。
+使い方: python3 dev/build.py && python3 dev/tests/e2e.py
+必要: pip install playwright && python3 -m playwright install chromium
+画面写真は dev/tests/shots/ に保存される（git には入らない）。"""
+import json,base64,re,os,sys,threading,http.server,functools
+from playwright.sync_api import sync_playwright
+D=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));OUT=os.path.join(D,'out');SH=os.path.join(D,'tests','shots');os.makedirs(SH,exist_ok=True)
+store={'content.json':open(os.path.join(D,'fixtures','content.json'),encoding='utf-8').read(),'data.json':open(os.path.join(D,'fixtures','data.json'),encoding='utf-8').read()}
+shas={k:'sha0' for k in store};puts=[];TOKEN='TESTTOKEN'
+H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'}
+def handle(route):
+    q=route.request;u=q.url
+    if q.method=='OPTIONS':return route.fulfill(status=204,headers=H,body='')
+    if q.headers.get('authorization')!='Bearer '+TOKEN:return route.fulfill(status=401,headers=H,body='{}')
+    if '/commits?' in u:return route.fulfill(status=200,content_type='application/json',headers=H,body=json.dumps([{'sha':'sha0','commit':{'message':'記録 テスト','committer':{'date':'2026-12-19T04:00:00Z'}}}]))
+    m=re.search(r'/contents/([^?]+)',u);p=m.group(1)
+    if q.method=='GET':
+        if p not in store:return route.fulfill(status=404,headers=H,body='{}')
+        return route.fulfill(status=200,content_type='application/json',headers=H,body=json.dumps({'sha':shas[p],'encoding':'base64','content':base64.b64encode(store[p].encode()).decode()}))
+    b=json.loads(q.post_data);store[p]=base64.b64decode(b['content']).decode();shas[p]='sha%d'%(len(puts)+1);puts.append(p)
+    return route.fulfill(status=200,content_type='application/json',headers=H,body=json.dumps({'content':{'sha':shas[p]}}))
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*a):pass
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=OUT))
+threading.Thread(target=srv.serve_forever,daemon=True).start();URL='http://127.0.0.1:%d/'%srv.server_port
+ok=True
+def check(c,msg):
+    global ok
+    print(('OK  ' if c else 'NG  ')+msg);ok=ok and c
+with sync_playwright() as pw:
+    b=pw.chromium.launch();ctx=b.new_context(viewport={'width':744,'height':1133});ctx.route('https://api.github.com/**',handle)
+    pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto(URL);pg.wait_for_timeout(600)
+    pg.fill('#ghOwner','x');pg.fill('#ghToken','BAD');pg.click('.go');pg.wait_for_timeout(1200);check('トークン' in pg.inner_text('#setupMsg'),'間違ったトークンでエラー表示')
+    pg.fill('#ghToken',TOKEN);pg.click('.go');pg.wait_for_timeout(2500);pg.screenshot(path=SH+'/1_riron.png')
+    check(pg.locator('#tabs [data-tab]').count()==4,'タブが4つ')
+    pg.click('#qgo');pg.wait_for_timeout(400);check(pg.evaluate('HJ.tab')=='q','理論問題集へ移動');pg.screenshot(path=SH+'/2_q.png')
+    pg.locator('#kapp [data-act="qback"]').click();pg.wait_for_timeout(300)
+    pg.click('#tabs [data-tab="k"]');pg.wait_for_timeout(400);pg.screenshot(path=SH+'/3_keisan.png')
+    pg.click('#tabs [data-tab="v"]');pg.wait_for_timeout(300);pg.locator('#kapp [data-rvsub="imp"]').click();pg.wait_for_timeout(300);pg.screenshot(path=SH+'/4_kaizen.png')
+    pg.click('#tabs [data-tab="c"]');pg.wait_for_timeout(400)
+    pg.locator('#kapp button[data-cday]').first.click();pg.wait_for_timeout(300)
+    pg.locator('#kapp [data-act="sta"][data-k="k"][data-v="30"]').click();pg.locator('#kapp [data-act="close"]').first.click();pg.wait_for_timeout(4500)
+    check('data.json' in puts,'記録がGitHub（偽物）へ送られる');pg.screenshot(path=SH+'/5_calendar.png')
+    ctx.set_offline(True);pg.reload();pg.wait_for_timeout(2500);check('booting' not in pg.evaluate('document.body.className'),'オフラインでも起動')
+    ctx.set_offline(False)
+    check(not errs,'ページのエラーなし '+str(errs[:3]))
+    b.close()
+srv.shutdown();print('結果:', 'すべてOK' if ok else '失敗あり');sys.exit(0 if ok else 1)
