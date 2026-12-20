@@ -39,7 +39,7 @@ with sync_playwright() as pw:
     pg.click('#tabs [data-tab="k"]');pg.wait_for_timeout(400);pg.screenshot(path=SH+'/3_keisan.png')
     pg.locator('#kapp [data-rvk="k"][data-rvid="0-2"]').click();pg.wait_for_timeout(300)
     pg.click('#tabs [data-tab="v"]');pg.wait_for_timeout(400);tm=pg.locator('#kapp .rvtm').inner_text()
-    check('計算の所要時間 合計' in tm and '4分' in tm and '2問' in tm,'復習リストに計算の所要時間の合計 '+tm.replace('\n',' '));pg.screenshot(path=SH+'/3b_fukushu.png')
+    check('計算の所要時間 残り' in tm and '4分' in tm and '2問' in tm and '合計 4分' in tm,'復習リストに計算の所要時間（まだ済なし） '+tm.replace('\n',' '));pg.screenshot(path=SH+'/3b_fukushu.png')
     def rvnums(): return pg.locator('#kapp .rows .num').all_inner_texts()
     nums=lambda:[t.split('\n')[0] for t in rvnums()]
     def rvf(f): pg.locator('#kapp [data-rvf="%s"]'%f).click();pg.wait_for_timeout(300)
@@ -52,6 +52,8 @@ with sync_playwright() as pw:
     rvf('all');check(nums()==['1','2'] and pg.locator('#kapp [data-rvf="all"]').get_attribute('aria-pressed')=='true','すべてで解除 '+str(nums()))
     rvf('○');check(nums()==[],'復習リストの○で絞り込み（該当なし） '+str(nums()))
     rvf('△');rvf('○');pg.screenshot(path=SH+'/3c_fukushu_filter.png');pg.locator('#kapp [data-rvf="all"]').click();pg.wait_for_timeout(300)
+    pg.locator('#kapp .rows [data-rec="0-2"][data-m="○"]').click();pg.wait_for_timeout(500);tm=pg.locator('#kapp .rvtm').inner_text()
+    check('残り' in tm and '1分' in tm and '1問' in tm and '合計 4分' in tm and '済 1問・3分' in tm,'済になった問題の時間を引く '+tm.replace('\n',' '));pg.screenshot(path=SH+'/3d_fukushu_done.png')
     pg.locator('#kapp [data-rvsub="imp"]').click();pg.wait_for_timeout(300);pg.screenshot(path=SH+'/4_kaizen.png')
     pg.click('#tabs [data-tab="c"]');pg.wait_for_timeout(400)
     pg.locator('#kapp button[data-cday]').first.click();pg.wait_for_timeout(300)

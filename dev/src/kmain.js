@@ -115,8 +115,9 @@ const n=ks.length+rs.length,done=ks.filter(dnX).length+rs.filter(dnX).length;
 const fSt=rvfs.filter(f=>f==='todo'||f==='done'),fMk=rvfs.filter(f=>MK.includes(f)),pass=x=>(!fSt.length||fSt.includes(dnX(x)?'done':'todo'))&&(!fMk.length||(x.k==='k'&&fMk.includes(rmk(x))));
 let h='<div class="rvh">'+rvSw()+'<div class="top"><h1>復習<i>リスト</i></h1><span class="st">'+(n?'済 '+done+' / '+n:'空')+'</span></div>';
 if(n){const g=(lb,a)=>{const d=a.filter(dnX).length,t=a.length;return '<div class="pg2"><span class="pl">'+lb+'</span><div class="pbar"><span style="width:'+(t?Math.round(d/t*100):0)+'%"></span></div><span class="pc">'+(t?d+' / '+t:'—')+'</span></div>'};h+='<div class="pgs">'+g('計算',ks.filter(x=>!isQ(BY[x.id])))+g('理論',rs.concat(ks.filter(x=>isQ(BY[x.id]))))+'</div>';
-const kT=ks.filter(x=>!isQ(BY[x.id])),tmN=x=>+BY[x.id].tm||0,tmSum=kT.reduce((a,x)=>a+tmN(x),0),tmNo=kT.filter(x=>!tmN(x)).length;
-if(kT.length)h+='<div class="rvtm"><span>計算の所要時間 合計</span><b>'+fmt(tmSum)+'</b><span class="sub">'+kT.length+'問'+(tmNo?'（時間の無い '+tmNo+'問を除く）':'')+'</span></div>'}
+const kT=ks.filter(x=>!isQ(BY[x.id])),tmN=x=>+BY[x.id].tm||0,tmSum=kT.reduce((a,x)=>a+tmN(x),0),kD=kT.filter(dnX),tmDone=kD.reduce((a,x)=>a+tmN(x),0),tmNo=kT.filter(x=>!tmN(x)).length;
+/* the time still to do: problems that became 済 are taken off the total */
+if(kT.length)h+='<div class="rvtm"><span>計算の所要時間 残り</span><b>'+fmt(tmSum-tmDone)+'</b><span class="sub">'+(kT.length-kD.length)+'問　合計 '+fmt(tmSum)+(tmDone?'から済 '+kD.length+'問・'+fmt(tmDone)+'を引いた時間':'')+(tmNo?'（時間の無い '+tmNo+'問を除く）':'')+'</span></div>'}
 h+='<p class="sub">計算・理論の一覧で問題番号を押すとここに入ります。リストに入れた日以降に解くと番号が緑になります。リストから外すときは、一覧で番号をもう一度押すか、ここで問題を押して開く画面の「復習リストから外す」を使います。</p>';
 if(n){const all=ks.concat(rs),cnt=f=>all.filter(x=>f==='all'?true:f==='todo'?!dnX(x):f==='done'?dnX(x):(x.k==='k'&&rmk(x)===f)).length;
 h+='<div class="seg rvseg">'+[['all','すべて'],['todo','未'],['done','済'],['×','×'],['△','△'],['D','D'],['○','○']].map(f=>'<button data-rvf="'+f[0]+'" aria-pressed="'+(f[0]==='all'?!rvfs.length:rvfs.includes(f[0]))+'">'+(MK.includes(f[0])?dp(f[0]):f[1])+'<span class="cn">'+cnt(f[0])+'</span></button>').join('')+'<span class="sp"></span><button data-rvs="'+(rvs==='no'?'mk':'no')+'">'+(rvs==='no'?'番号順':'記号順')+' ⇅</button></div>';
