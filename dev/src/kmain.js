@@ -44,7 +44,7 @@ const doneK=(id,a)=>get(id).h.some(x=>x.d&&x.d>=a);
 const doneR=(id,a)=>{const ra=HJ.rApi;return !!ra&&ra.get(id).d.some(d=>d>=a)};
 const rvItem=(k,id)=>(S.rv||[]).find(x=>x.k===k&&x.id===id);
 const rvState=(k,id)=>{const x=rvItem(k,id);return !x?0:((k==='k'?doneK(id,x.a):doneR(id,x.a))?2:1)};
-const rmk=x=>{if(x.k!=='k')return '';const h=get(x.id).h.filter(y=>y.d&&y.d>=x.a);return h.length?h[h.length-1].m:''};
+const rmk=x=>{if(x.k!=='k')return '';const h=get(x.id).h.filter(y=>y.m);return h.length?h[h.length-1].m:''};/* the problem's latest mark, whether it was given before or after it went into the list */
 const dnX=x=>x.k==='k'?doneK(x.id,x.a):doneR(x.id,x.a);
 function toggleRv(k,id){if(!HJ.kReady){toast('計算の記録を読み込み中です',false);return}S.rv=S.rv||[];const i=S.rv.findIndex(x=>x.k===k&&x.id===id);if(i>=0)S.rv.splice(i,1);else S.rv.push({k,id,a:today()});rvChanged(i>=0?'復習リストから外しました':'復習リストに入れました')}
 function rvChanged(msg){render();if(HJ.rApi)HJ.rApi.rerender();dirty=true;setSt(openId?'未保存（閉じると保存）':'未保存');sched();if(msg)toast(msg,false)}
