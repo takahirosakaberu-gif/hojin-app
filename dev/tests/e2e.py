@@ -53,7 +53,7 @@ with sync_playwright() as pw:
     rvf('done');rvf('todo');check(nums()==[],'済と×（該当なし） '+str(nums()))
     rvf('all');check(nums()==['1','2'] and pg.locator('#kapp [data-rvf="all"]').get_attribute('aria-pressed')=='true','すべてで解除 '+str(nums()))
     pg.evaluate("HJ.kApi.toggleRv('k','5-1')");rvf('△');pg.locator('#kapp [data-rvkind="r"]').click();pg.wait_for_timeout(300)
-    check(pg.locator('#kapp [data-rvf]').count()==3 and pg.locator('#kapp [data-rvs]').count()==0 and pg.locator('#kapp [data-rvf="all"]').get_attribute('aria-pressed')=='true','理論の側は すべて・未・済 だけで、計算の絞り込みが引き継がれない')
+    check(pg.locator('#kapp [data-rvf]').count()==7 and pg.locator('#kapp [data-rvf="×"]').count()==0 and pg.locator('#kapp [data-rvf="w重"]').count()==1 and pg.locator('#kapp [data-rvs]').count()==0 and pg.locator('#kapp [data-rvf="all"]').get_attribute('aria-pressed')=='true','理論の側は すべて・未・済と重さ（記号は無し）で、計算の絞り込みが引き継がれない')
     pg.locator('#kapp [data-rvkind="k"]').click();pg.wait_for_timeout(300);check(nums()==['2'],'計算に戻ると計算の絞り込み（△）が残っている '+str(nums()));rvf('all');pg.evaluate("HJ.kApi.toggleRv('k','5-1')");pg.wait_for_timeout(200)
     rvf('○');check(nums()==[],'復習リストの○で絞り込み（該当なし） '+str(nums()))
     rvf('△');rvf('○');pg.screenshot(path=SH+'/3c_fukushu_filter.png');pg.locator('#kapp [data-rvf="all"]').click();pg.wait_for_timeout(300)
