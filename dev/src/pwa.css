@@ -1,4 +1,8 @@
-body.booting #tabs,body.booting #app,body.booting #kapp{display:none!important}
+body.booting #app,body.booting #kapp{display:none!important}
+/* iPadOS 26 の上端のぼかし対策：起動中も上の帯を出しておく（iPadは最初に見た帯の色で固定されるため）。中のボタンは隠して押せなくする */
+body.booting #tabs{pointer-events:none}body.booting #tabs>*{visibility:hidden}
+/* 時計の裏に下の升目が透けて見えないよう、帯の色を上へ延ばす（影は帯の外側にだけ描かれ、場所は取らない） */
+#tabs{box-shadow:0 -60px 0 60px var(--bg)}
 #boot{display:none}body.booting #boot{display:block}
 #splash{padding:30vh 0;text-align:center;color:var(--mute)}
 #setup{max-width:560px;margin:8vh auto;padding:0 20px;display:flex;flex-direction:column;gap:16px}
@@ -18,7 +22,6 @@ body.booting #tabs,body.booting #app,body.booting #kapp{display:none!important}
 #sdPush{background:var(--ink)!important;color:var(--bg);border-color:var(--ink)!important;font-weight:700}
 :root{--tabh:calc(62px + env(safe-area-inset-top,0px))}
 #tabs{padding-top:env(safe-area-inset-top,0px)}
-#setup,#splash{padding-top:env(safe-area-inset-top,0px)}
 #seg0{flex-wrap:nowrap;align-items:center}
 #fbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .fsum{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
