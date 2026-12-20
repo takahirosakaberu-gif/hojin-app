@@ -215,7 +215,10 @@ const o=weekTot(wsel),t=tsum(o),nd=wsel===cur?Math.round((pd(td)-pd(cur))/864e5)
 h+='<p style="margin:10px 0 4px;font-weight:700">'+md(wsel)+'〜'+md(addD(wsel,6))+'　合計 '+fmt(t)+(o.wonly?'<span class="sub">（週単位の記録）</span>':'')+'</p><div class="ctot tm">'+SC.map(([k,n])=>'<div class="ct s'+k+'"><b>'+fmt(o[k])+'</b><span>'+n+'</span></div>').join('')+'<div class="ct sa"><b>'+fmt(t?Math.round(t/nd):0)+'</b><span>1日平均'+(nd<7?'（'+nd+'日間）':'')+'</span></div></div>';
 $('#sheet').innerHTML=h;$('#ov').classList.add('show');const c=$('#wkc'),b=c&&c.querySelector('[aria-pressed=true]');if(b)c.scrollLeft=b.offsetLeft-c.offsetLeft-c.clientWidth/2+b.offsetWidth/2}
 const CAT=[['ki','計算個別','個'],['ks','計算総合','総'],['ra','理論暗記','暗'],['rq','理論問題集','問']];
-function evs(){if(!S.ev)S.ev={'2026-12-02':['第25講'],'2026-12-05':['第26講'],'2026-12-09':['第27講'],'2026-12-12':['第28講'],'2026-12-16':['第29講'],'2026-12-19':['第30講','確認テスト④']};return S.ev}
+function evs(){if(!S.ev)S.ev={'2026-12-02':['第25講'],'2026-12-05':['第26講'],'2026-12-09':['第27講'],'2026-12-12':['第28講'],'2026-12-16':['第29講'],'2026-12-19':['第30講','確認テスト④']};
+/* once: lectures 31-53, every Wednesday and Saturday from 2027-01-13 to 2027-03-31 (a lecture already on that day is not added twice) */
+if(!S.evl31){let n=31;for(let t=Date.UTC(2027,0,13);t<=Date.UTC(2027,2,31);t+=864e5){const x=new Date(t),w=x.getUTCDay();if(w!==3&&w!==6)continue;const d=x.toISOString().slice(0,10),a=S.ev[d]=S.ev[d]||[],l='第'+(n++)+'講';if(!a.includes(l))a.push(l)}S.evl31=1}
+return S.ev}
 const evTag=s=>'<span class="cev'+(/テスト/.test(s)?' test':'')+'">'+esc(s)+'</span>';
 function calData(){const D={};const at=d=>D[d]||(D[d]={ki:[],ks:[],ra:[],rq:[]});
 T.forEach(t=>get(t.id).h.forEach(x=>{if(x.d)at(x.d)[isQ(t)?'rq':t.tot?'ks':'ki'].push({t,m:x.m,g:x.g})}));
