@@ -1,4 +1,4 @@
-const C='hojin-12',CORE=['./','index.html','boot.js?v=12','shell.js?v=12','riron.js?v=12','kmain.js?v=12','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const C='hojin-13',CORE=['./','index.html','boot.js?v=13','shell.js?v=13','riron.js?v=13','kmain.js?v=13','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('hojin-')&&k!==C&&k!=='hojin-fonts'&&k!=='hojin-rel').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const net=(r,store)=>fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(store).then(c=>c.put(r,cp))}return res});
