@@ -138,7 +138,7 @@ document.addEventListener('click',e=>{const p=$('#wpop');if(p&&!p.hidden&&!e.tar
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty)save(true)});
 $('#app').addEventListener('change',e=>{if(e.target.id==='memo')memoSave();if(e.target.id==='rminS'){rmin=+e.target.value;if(rmax<rmin)rmax=rmin;render()}if(e.target.id==='rmaxS'){rmax=+e.target.value;if(rmin>rmax)rmin=rmax;render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(openId||pickId||logOpen))closeSheet()});
-if(window.HJ)HJ.rApi={T,CH,get,rerender:()=>render(),rec(id,d){const o=get(id),i=o.d.indexOf(d);if(i>=0){o.d.splice(i,1);put(id,o,id+' の '+md(d)+' を外す');return false}o.d.push(d);put(id,o,id+' に '+md(d)+' を記録');return true}};
+if(window.HJ)HJ.rApi={T,CH,get,stale,dead:id=>{if(!tot(id))return false;const l=lastD(id);return !l||ago(l)>=28},rerender:()=>render(),rec(id,d){const o=get(id),i=o.d.indexOf(d);if(i>=0){o.d.splice(i,1);put(id,o,id+' の '+md(d)+' を外す');return false}o.d.push(d);put(id,o,id+' に '+md(d)+' を記録');return true}};
 render();setSt('読み込み中…');
 (async()=>{try{art=(window.claude&&window.claude.use)?await window.claude.use('artifact'):null}catch(e){art=null}
 if(!art){try{const l=JSON.parse(localStorage.getItem(LS)||'null');if(l&&l.t&&(l.saved||0)>(S.saved||0)){S=l;render()}}catch(e){}setSt('この端末に保存')}
