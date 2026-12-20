@@ -124,10 +124,12 @@ h+='<div class="seg rvseg">'+[['all','すべて'],['todo','未'],['done','済'],
 h+='<div class="line"><button class="btn" data-act="rvdone"'+(done?'':' disabled')+'>済のものを外す</button><button class="btn'+(arm?' warn':'')+'" data-act="rvall">'+(arm?'もう一度押すとすべて外します':'すべて外す')+'</button></div>'}
 h+='</div>';
 if(!n)h+='<p class="empty">まだ何も入っていません。</p>';
-const kA=ks.filter(x=>!isQ(BY[x.id])),qA=ks.filter(x=>isQ(BY[x.id])),kv=kA.filter(pass),qv=qA.filter(pass),rv=rs.filter(pass);const kno=(a,b)=>T.indexOf(BY[a.id])-T.indexOf(BY[b.id]),ksort=a=>a.slice().sort(rvs==='mk'?((x,y)=>RANK[rmk(x)]-RANK[rmk(y)]||kno(x,y)):kno),krow=x=>{const t=BY[x.id];return row(t,x).replace('<div class="nm">','<div class="nm"><span class="bkl">'+BK[t.b]+'</span>')};
+const kA=ks.filter(x=>!isQ(BY[x.id])),qA=ks.filter(x=>isQ(BY[x.id])),kv=kA.filter(pass),qv=qA.filter(pass),rv=rs.filter(pass);const kno=(a,b)=>T.indexOf(BY[a.id])-T.indexOf(BY[b.id]),ksort=a=>a.slice().sort(rvs==='mk'?((x,y)=>RANK[rmk(x)]-RANK[rmk(y)]||kno(x,y)):kno);
 if(n&&!kv.length&&!rv.length&&!qv.length)h+='<p class="empty">この条件に当てはまる問題はありません。</p>';
-if(kv.length)h+='<section class="bk"><div class="bkh"><h2>計算</h2><span class="pg">済 '+kA.filter(dnX).length+' / '+kA.length+'</span></div><ul class="rows">'+ksort(kv).map(krow).join('')+'</ul></section>';
-if(rv.length||qv.length){const ix=id=>ra.T.findIndex(t=>t.id===id),sr=rv.slice().sort((a,b)=>ix(a.id)-ix(b.id)),rA=rs.concat(qA);h+='<section class="bk"><div class="bkh"><h2>理論</h2><span class="pg">済 '+rA.filter(dnX).length+' / '+rA.length+'</span></div>'+(sr.length?'<ul class="rows">'+sr.map(rrow).join('')+'</ul>':'')+(qv.length?(sr.length?'<div class="rvsub">理論問題集</div>':'')+'<ul class="rows">'+ksort(qv).map(krow).join('')+'</ul>':'')+'</section>'}
+/* grouped by book (1-1, 1-2 …) as on the 計算 page */
+const byB=(a,i)=>a.filter(x=>BY[x.id].b===i),krw=x=>row(BY[x.id],x);
+BK.forEach((b,i)=>{const v=byB(kv,i);if(i>=5||!v.length)return;const a=byB(kA,i);h+='<section class="bk"><div class="bkh"><h2>'+b+'</h2><span class="pg">済 '+a.filter(dnX).length+' / '+a.length+'</span></div><ul class="rows">'+ksort(v).map(krw).join('')+'</ul></section>'});
+if(rv.length||qv.length){const ix=id=>ra.T.findIndex(t=>t.id===id),sr=rv.slice().sort((a,b)=>ix(a.id)-ix(b.id)),rA=rs.concat(qA);h+='<section class="bk"><div class="bkh"><h2>理論</h2><span class="pg">済 '+rA.filter(dnX).length+' / '+rA.length+'</span></div>'+(sr.length?'<ul class="rows">'+sr.map(rrow).join('')+'</ul>':'')+BK.map((b,i)=>{const v=byB(qv,i);return i>=5&&v.length?'<div class="rvsub">'+b+'</div><ul class="rows">'+ksort(v).map(krw).join('')+'</ul>':''}).join('')+'</section>'}
 $('#list').innerHTML=h;if(openId&&!noSheet)sheet(openId)}
 function rrow(x){const ra=HJ.rApi,t=ra.T.find(t=>t.id===x.id),o=ra.get(x.id),td=today(),n=o.c+o.d.length,on=o.d.some(d=>d>=x.a),dn=doneR(x.id,x.a);
 let m=o.d.slice(-4).map(d=>'<span class="stp'+(d===td?' now':'')+'">'+md(d)+'</span>').join('');
