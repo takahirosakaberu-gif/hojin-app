@@ -24,9 +24,9 @@ const QR=id=>!!(S.qr&&S.qr[id]);let qe=false;
 function setQR(id,on){S.qr=S.qr||{};if(on)S.qr[id]=1;else delete S.qr[id];gChanged()}
 if(window.HJBOOT&&HJBOOT.QM&&!S.qs){Object.keys(HJBOOT.QM).forEach(id=>{if(!S.t[id])S.t[id]={h:[{m:HJBOOT.QM[id]}]}});S.qs=1}
 const LS='hojin-keisan-v1',UI='hojin-keisan-ui';
-let pop='',mz=null,gz=null,rz=null,cz=null,cY=0,cM=0,fg='',noSheet=false,rvf='all',rvfs=[],rvs='no';let art=null,timer=null,dirty=false,openId=null,tt=null,fb=-1,fs='all',fr=[],srt='no',addM='○';
+let pop='',mz=null,gz=null,rz=null,cz=null,cY=0,cM=0,fg='',noSheet=false,rvf='all',rvfs=[],rvfr=[],rvs='no';let art=null,timer=null,dirty=false,openId=null,tt=null,fb=-1,fs='all',fr=[],srt='no',addM='○';
 let rvk='r',rvsub='list',inh='off',ia='all',isrc='all',im='all',iok='todo',ig=null,tz=null,tArm=null;
-{let u=S.ui||null;try{u=JSON.parse(sessionStorage.getItem(UI)||'null')||u}catch(e){}if(u){fb=u.fb??-1;fs=u.fs||'all';fr=u.fr||[];srt=u.srt||'no';fg=u.fg||'';rvf='all';rvfs=Array.isArray(u.rvfs)?u.rvfs:(u.rvf&&u.rvf!=='all'?[u.rvf]:[]);rvsub=u.rvsub||'list';rvk=u.rvk==='k'?'k':'r';rvs=u.rvs||'no';const y=u.y||0;if(!window.HJ)[60,300,900].forEach(ms=>setTimeout(()=>{if(Math.abs(scrollY-y)>40)scrollTo(0,y)},ms))}}
+{let u=S.ui||null;try{u=JSON.parse(sessionStorage.getItem(UI)||'null')||u}catch(e){}if(u){fb=u.fb??-1;fs=u.fs||'all';fr=u.fr||[];srt=u.srt||'no';fg=u.fg||'';rvf='all';rvfs=Array.isArray(u.rvfs)?u.rvfs:(u.rvf&&u.rvf!=='all'?[u.rvf]:[]);rvsub=u.rvsub||'list';rvfr=Array.isArray(u.rvfr)?u.rvfr.filter(f=>f==='todo'||f==='done'):[];rvk=u.rvk==='k'?'k':'r';rvs=u.rvs||'no';const y=u.y||0;if(!window.HJ)[60,300,900].forEach(ms=>setTimeout(()=>{if(Math.abs(scrollY-y)>40)scrollTo(0,y)},ms))}}
 const get=id=>{const o=S.t[id]||{};return{h:(o.h||[]).map(x=>({m:x.m,d:x.d||null,g:(x.g||[]).slice(),n:x.n||''})),m:o.m||''}};
 const sortH=h=>h.sort((a,b)=>(a.d?1:0)-(b.d?1:0)||(a.d&&b.d?a.d.localeCompare(b.d):0));
 const put=(id,o,msg)=>{if(!HJ.kReady){toast('計算の記録を読み込み中です。少し待ってから押してください',false);return}S.h=S.h||[];S.h.push({id,p:S.t[id]?JSON.parse(JSON.stringify(S.t[id])):null,m:msg});if(S.h.length>40)S.h.shift();sortH(o.h);const k={};if(o.h.length)k.h=o.h.map(x=>{const r={m:x.m};if(x.d)r.d=x.d;if(x.g&&x.g.length)r.g=x.g;if(x.n)r.n=x.n;return r});if(o.m)k.m=o.m;if(Object.keys(k).length)S.t[id]=k;else delete S.t[id];changed()};
@@ -115,7 +115,7 @@ const ks=L.filter(x=>x.k==='k'&&BY[x.id]),rs=L.filter(x=>x.k==='r'&&ra&&ra.T.som
 const n=ks.length+rs.length,done=ks.filter(dnX).length+rs.filter(dnX).length;
 /* second level inside the list: 理論 (暗記＋理論問題集) / 計算 */
 const kA=ks.filter(x=>!isQ(BY[x.id])),qA=ks.filter(x=>isQ(BY[x.id])),rA=rs.concat(qA),isK=rvk==='k',kn=isK?'計算':'理論',cur=isK?kA:rA,cD=cur.filter(dnX).length;
-const fSt=rvfs.filter(f=>f==='todo'||f==='done'),fMk=rvfs.filter(f=>MK.includes(f)),pass=x=>(!fSt.length||fSt.includes(dnX(x)?'done':'todo'))&&(!fMk.length||(x.k==='k'&&fMk.includes(rmk(x))));
+const fl=isK?rvfs:rvfr,fSt=fl.filter(f=>f==='todo'||f==='done'),fMk=isK?fl.filter(f=>MK.includes(f)):[],pass=x=>(!fSt.length||fSt.includes(dnX(x)?'done':'todo'))&&(!fMk.length||(x.k==='k'&&fMk.includes(rmk(x))));
 let h='<div class="rvh">'+rvSw()+'<div class="top"><h1>復習<i>リスト</i></h1><span class="st">'+(n?'済 '+done+' / '+n:'空')+'</span></div>';
 if(n){const tb=(k,lb,a)=>'<button data-rvkind="'+k+'" aria-pressed="'+(rvk===k)+'">'+lb+'<span class="cn">'+(a.length?'済 '+a.filter(dnX).length+' / '+a.length:'0')+'</span></button>';h+='<div class="rvkw">'+tb('r','理論',rA)+tb('k','計算',kA)+'</div>';
 if(cur.length)h+='<div class="pg2 one"><div class="pbar"><span style="width:'+Math.round(cD/cur.length*100)+'%"></span></div><span class="pc">'+cD+' / '+cur.length+'</span></div>';
@@ -124,22 +124,25 @@ const tmN=x=>+BY[x.id].tm||0,tmSum=kA.reduce((a,x)=>a+tmN(x),0),kD=kA.filter(dnX
 if(isK&&kA.length)h+='<div class="rvtm"><span>計算の所要時間 残り</span><b>'+fmt(tmSum-tmDone)+'</b><span class="sub">'+(kA.length-kD.length)+'問　合計 '+fmt(tmSum)+(tmDone?'から済 '+kD.length+'問・'+fmt(tmDone)+'を引いた時間':'')+(tmNo?'（時間の無い '+tmNo+'問を除く）':'')+'</span></div>'}
 h+='<p class="sub">計算・理論の一覧で問題番号を押すとここに入ります。リストに入れた日以降に解くと番号が緑になります。リストから外すときは、一覧で番号をもう一度押すか、ここで問題を押して開く画面の「復習リストから外す」を使います。</p>';
 if(cur.length){const cnt=f=>cur.filter(x=>f==='all'?true:f==='todo'?!dnX(x):f==='done'?dnX(x):(x.k==='k'&&rmk(x)===f)).length;
-h+='<div class="seg rvseg">'+[['all','すべて'],['todo','未'],['done','済'],['×','×'],['△','△'],['D','D'],['○','○']].map(f=>'<button data-rvf="'+f[0]+'" aria-pressed="'+(f[0]==='all'?!rvfs.length:rvfs.includes(f[0]))+'">'+(MK.includes(f[0])?dp(f[0]):f[1])+'<span class="cn">'+cnt(f[0])+'</span></button>').join('')+'<span class="sp"></span><button data-rvs="'+(rvs==='no'?'mk':'no')+'">'+(rvs==='no'?'番号順':'記号順')+' ⇅</button></div>';
+h+='<div class="seg rvseg">'+[['all','すべて'],['todo','未'],['done','済']].concat(isK?[['×','×'],['△','△'],['D','D'],['○','○']]:[]).map(f=>'<button data-rvf="'+f[0]+'" aria-pressed="'+(f[0]==='all'?!fl.length:fl.includes(f[0]))+'">'+(MK.includes(f[0])?dp(f[0]):f[1])+'<span class="cn">'+cnt(f[0])+'</span></button>').join('')+(isK?'<span class="sp"></span><button data-rvs="'+(rvs==='no'?'mk':'no')+'">'+(rvs==='no'?'番号順':'記号順')+' ⇅</button>':'')+'</div>';
 h+='<div class="line"><button class="btn" data-act="rvdone"'+(cD?'':' disabled')+'>'+kn+'の済を外す</button><button class="btn'+(arm?' warn':'')+'" data-act="rvall">'+(arm?'もう一度押すと'+kn+'をすべて外します':kn+'をすべて外す')+'</button></div>'}
 h+='</div>';
 if(!n)h+='<p class="empty">まだ何も入っていません。</p>';else if(!cur.length)h+='<p class="empty">'+kn+'の問題はまだ入っていません。</p>';
-const kv=isK?kA.filter(pass):[],qv=isK?[]:qA.filter(pass),rv=isK?[]:rs.filter(pass);const kno=(a,b)=>T.indexOf(BY[a.id])-T.indexOf(BY[b.id]),ksort=a=>a.slice().sort(rvs==='mk'?((x,y)=>RANK[rmk(x)]-RANK[rmk(y)]||kno(x,y)):kno);
+const kv=isK?kA.filter(pass):[],qv=isK?[]:qA.filter(pass),rv=isK?[]:rs.filter(pass);const kno=(a,b)=>T.indexOf(BY[a.id])-T.indexOf(BY[b.id]),ksort=a=>a.slice().sort(isK&&rvs==='mk'?((x,y)=>RANK[rmk(x)]-RANK[rmk(y)]||kno(x,y)):kno);
 if(cur.length&&!kv.length&&!rv.length&&!qv.length)h+='<p class="empty">この条件に当てはまる問題はありません。</p>';
-/* grouped by book (1-1, 1-2 …) as on the 計算 page; 理論 is grouped the same way (暗記, 理論個別, 理論応用) */
-const byB=(a,i)=>a.filter(x=>BY[x.id].b===i),krw=x=>row(BY[x.id],x),sec=(lb,a,v,f)=>'<section class="bk"><div class="bkh"><h2>'+lb+'</h2><span class="pg">済 '+a.filter(dnX).length+' / '+a.length+'</span></div><ul class="rows">'+v.map(f).join('')+'</ul></section>';
-if(rv.length){const ix=id=>ra.T.findIndex(t=>t.id===id);h+=sec('理論暗記',rs,rv.slice().sort((a,b)=>ix(a.id)-ix(b.id)),rrow)}
-BK.forEach((b,i)=>{const v=byB(isQ({b:i})?qv:kv,i);if(v.length)h+=sec(b,byB(isQ({b:i})?qA:kA,i),ksort(v),krw)});
+/* grouped as on the other pages: 計算 by book (1-1, 1-2 …); 理論暗記 by chapter and 理論個別 by 大分類, as on the 理論 pages */
+const byB=(a,i)=>a.filter(x=>BY[x.id].b===i),krw=x=>row(BY[x.id],x),pg=a=>'<span class="pg">済 '+a.filter(dnX).length+' / '+a.length+'</span>',hd=(lb,a)=>'<section class="bk"><div class="bkh"><h2>'+lb+'</h2>'+pg(a)+'</div>',ul=(v,f)=>'<ul class="rows">'+v.map(f).join('')+'</ul>',chh=(k,nm,a)=>'<div class="chh"><h3><b>'+k+'</b>'+esc(nm)+'</h3>'+pg(a)+'</div>';
+if(rv.length){const tOf=x=>ra.T.find(t=>t.id===x.id),ix=x=>ra.T.indexOf(tOf(x)),sr=rv.slice().sort((a,b)=>ix(a)-ix(b));h+=hd('理論暗記',rs);ra.CH.forEach((c,i)=>{const v=sr.filter(x=>tOf(x).ch===i);if(v.length)h+=chh(i+1,c[0],rs.filter(x=>tOf(x).ch===i))+ul(v,rrow)});h+='</section>'}
+const QC=(window.HJBOOT&&HJBOOT.QC)||null;
+BK.forEach((b,i)=>{const Q=isQ({b:i}),v=byB(Q?qv:kv,i);if(!v.length)return;const a=byB(Q?qA:kA,i);h+=hd(b,a);
+if(i===5&&QC){const inQ=(x,[,lo,hi])=>+BY[x.id].no>=lo&&+BY[x.id].no<=hi;QC.forEach((q,k)=>{const w=v.filter(x=>inQ(x,q));if(w.length)h+=chh(k+1,q[0],a.filter(x=>inQ(x,q)))+ul(ksort(w),krw)});const rest=v.filter(x=>!QC.some(q=>inQ(x,q)));if(rest.length)h+=ul(ksort(rest),krw)}
+else h+=ul(ksort(v),krw);h+='</section>'});
 $('#list').innerHTML=h;if(openId&&!noSheet)sheet(openId)}
 function rrow(x){const ra=HJ.rApi,t=ra.T.find(t=>t.id===x.id),o=ra.get(x.id),td=today(),n=o.c+o.d.length,on=o.d.some(d=>d>=x.a),dn=doneR(x.id,x.a);
 let m=o.d.slice(-4).map(d=>'<span class="stp'+(d===td?' now':'')+'">'+md(d)+'</span>').join('');
 m+='<span>'+n+'回</span>';const l=o.d.length?o.d[o.d.length-1]:null;if(l&&l!==td)m+='<span>最終 '+ago(l)+'日前</span>';
 const tdo=o.d.includes(td);
-return '<li class="row"><button class="num rvon'+(dn?' rvdone':'')+'" data-ropen="'+esc(x.id)+'">'+esc(x.id)+'<small class="rvl">復習</small></button><div class="mid" data-ropen="'+esc(x.id)+'"><div class="nm"><span class="bkl">'+esc(ra.CH[t.ch][0])+'</span>'+esc(t.n)+'</div><div class="meta">'+m+'</div></div><div class="rec"><button class="tp'+(on?' on':'')+'" data-rrec="'+esc(x.id)+'">'+(tdo?'今日 ✓':on?'済 ✓':'＋ 今日')+'</button></div></li>'}
+return '<li class="row"><button class="num rvon'+(dn?' rvdone':'')+'" data-ropen="'+esc(x.id)+'">'+esc(x.id)+'<small class="rvl">復習</small></button><div class="mid" data-ropen="'+esc(x.id)+'"><div class="nm">'+esc(t.n)+'</div><div class="meta">'+m+'</div></div><div class="rec"><button class="tp'+(on?' on':'')+'" data-rrec="'+esc(x.id)+'">'+(tdo?'今日 ✓':on?'済 ✓':'＋ 今日')+'</button></div></li>'}
 function rView(id){if(id!=null)rz=id;const ra=HJ.rApi;if(!ra){rz=null;return}const t=ra.T.find(t=>t.id===rz),o=ra.get(rz),x=rvItem('r',rz),td=today();
 let h='<button class="close" data-act="close">閉じる</button><h3>'+esc(rz)+'　'+esc(t.n)+'</h3><div class="sub">'+esc(ra.CH[t.ch][0])+'・計 '+(o.c+o.d.length)+'回'+(x?'・リストに入れた日 '+md(x.a):'')+'</div>';
 h+='<h4>周回の記録</h4><div class="line">'+(o.d.length?o.d.map(d=>'<span class="stp'+(d===td?' now':'')+'">'+md(d)+'</span>').join(''):'<span class="sub">日付つきの記録はまだありません</span>')+'</div>';
@@ -317,7 +320,7 @@ function undoLast(){const h=(S.h||[]).pop();if(!h)return;if(h.p)S.t[h.id]=h.p;el
 function toast(msg,u){$('#tmsg').textContent=msg;$('#tundo').style.display=u===false?'none':'';$('#toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('show'),4000)}
 function changed(){render();dirty=true;setSt(busy()?'未保存（閉じると保存）':'未保存');sched()}
 function sched(){clearTimeout(timer);timer=null;if(!dirty||busy())return;timer=setTimeout(()=>save(false),800)}
-function uiState(){return{fb,fs,fr,srt,fg,rvf,rvfs,rvs,rvsub,rvk,y:Math.round(scrollY)}}
+function uiState(){return{fb,fs,fr,srt,fg,rvf,rvfs,rvfr,rvs,rvsub,rvk,y:Math.round(scrollY)}}
 function build(){return HJ.build()}
 HJ.kBusy=()=>!!busy();HJ.kSave=hard=>{if(dirty&&(hard||!busy())){save(true);return true}return false};
 async function save(force){if(!force&&busy())return;memoSave();missNote();if(!dirty)return;dirty=false;timer=null;S.saved=Date.now();S.ui=uiState();
@@ -342,7 +345,7 @@ if(d.act==='wkall'){wsel=null;wz=1;wView();return}
 if(cz&&d.act==='evadd'){const v=(($('#evIn')||{}).value||'').trim();if(!v){toast('予定の名前を入れてください',false);return}const E=evs();(E[cz]=E[cz]||[]).push(v);gChanged('予定を追加しました');return}
 if(cz&&d.act==='evdel'){const E=evs(),a=E[cz]||[];a.splice(+d.i,1);if(!a.length)delete E[cz];gChanged('予定を削除しました');return}
 if(d.cm!=null){if(+d.cm===0){cY=0}else{const x=new Date(cY,cM+(+d.cm),1);cY=x.getFullYear();cM=x.getMonth()}render();return}
-if(d.rvf){const f=d.rvf;rvfs=f==='all'?[]:rvfs.includes(f)?rvfs.filter(x=>x!==f):rvfs.concat(f);render();keepUI();return}
+if(d.rvf){const f=d.rvf,tg=a=>f==='all'?[]:a.includes(f)?a.filter(x=>x!==f):a.concat(f);if(rvk==='k')rvfs=tg(rvfs);else rvfr=tg(rvfr);render();keepUI();return}
 if(d.rvs){rvs=d.rvs;render();keepUI();return}
 if(d.rvkind){rvk=d.rvkind;arm=false;render();keepUI();return}
 if(d.ropen){rView(d.ropen);return}
