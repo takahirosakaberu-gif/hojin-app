@@ -77,7 +77,7 @@ ul.rows{list-style:none;margin:0;padding:0;background:var(--paper)}
 .ub{margin-left:auto}
 [hidden]{display:none!important}
 .wpop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;padding:8px 10px;border:1px solid var(--rule);border-radius:16px;background:var(--paper)}
-.wpop .rl{color:var(--mute);font-size:14px;margin-right:4px}
+.tag.rk{border:1px solid var(--rule);background:transparent;color:var(--ink);font-weight:700}.tag.rkx{font-weight:400;color:var(--mute)}.wpop .rl{color:var(--mute);font-size:14px;margin-right:4px}
 .wpop button{min-height:44px;min-width:56px;padding:0 14px;border:1px solid var(--rule);background:var(--bg);border-radius:22px;font-size:15px}
 .wpop button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .wpop button[data-wclose]{margin-left:auto;border:0;background:transparent;color:var(--mute)}
@@ -86,7 +86,7 @@ ul.rows{list-style:none;margin:0;padding:0;background:var(--paper)}
 .rng .rl{color:var(--mute);white-space:nowrap}
 .st2{display:inline-flex;align-items:center;border:1px solid var(--rule);border-radius:22px;background:var(--paper)}
 .st2 button{min-width:44px;min-height:44px;border:0;background:transparent;font-size:18px}
-.st2 b{min-width:52px;text-align:center;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st2.sel{position:relative;padding:0 30px 0 0}.st2.sel select{-webkit-appearance:none;appearance:none;min-height:44px;min-width:96px;padding:0 6px 0 18px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;font-variant-numeric:tabular-nums;text-align:center}.st2.sel span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:13px;pointer-events:none}.st2 b{min-width:52px;text-align:center;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rp{display:inline-flex;gap:6px;flex-wrap:wrap}
 .rp button{min-height:44px;padding:0 12px;border:1px solid var(--rule);background:var(--paper);border-radius:22px;font-size:14px}
 .rp button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -198,10 +198,11 @@ body.booting #tabs{pointer-events:none}body.booting #tabs>*{visibility:hidden}
 <div class="seg" id="seg0"><button id="fbtn" data-fbtn="" aria-expanded="false">フィルター ▾</button><span class="fsum" id="fsum"></span><button data-log="">日付の記録</button><span class="vc" id="vcnt"></span></div>
 <div class="fbox" id="fbox" hidden>
 <div class="seg" id="seg">
-<button data-f="all">すべて</button><button data-f="todo">未着手</button><button data-f="stale">回転待ち（14日以上）</button><button data-f="done">着手済</button><button data-f="dead">期限切れ（28日以上）</button><button data-wbtn="" id="wbtn">重さ：すべて ▾</button>
+<button data-f="all">すべて</button><button data-f="todo">未着手</button><button data-f="stale">回転待ち（14日以上）</button><button data-f="done">着手済</button><button data-f="dead">期限切れ（28日以上）</button><button data-wbtn="" id="wbtn">重さ：すべて ▾</button><button data-kbtn="" id="kbtn" hidden>ランク：すべて ▾</button>
 </div>
 <div class="wpop" id="wpop" hidden=""><span class="rl">重さ（複数選べます）</span><button data-wf="軽">軽</button><button data-wf="中">中</button><button data-wf="重">重</button><button data-wf="未">未設定</button><button data-wf="">すべて</button><button data-wclose="">閉じる</button></div>
-<div class="rng" id="rng"><span class="rl">周回数</span><span class="st2"><button data-r="min-" aria-label="下限を減らす">−</button><b id="rmin">1</b><button data-r="min+" aria-label="下限を増やす">＋</button></span><span class="rl">回以上　〜</span><span class="st2"><button data-r="max-" aria-label="上限を減らす">−</button><b id="rmax">3</b><button data-r="max+" aria-label="上限を増やす">＋</button></span><span class="rl">回以下</span><button class="fclr2" data-fclr="">条件をクリア</button></div>
+<div class="wpop" id="kpop" hidden=""><span class="rl">ランク（複数選べます）</span><button data-kf="A">A</button><button data-kf="B">B</button><button data-kf="C">C</button><button data-kf="外">ランク外</button><button data-kf="">すべて</button><button data-wclose="">閉じる</button></div>
+<div class="rng" id="rng"><span class="rl">周回数</span><label class="st2 sel"><select id="rminS" aria-label="周回数の下限"></select><span aria-hidden="true">▾</span></label><span class="rl">回以上　〜</span><label class="st2 sel"><select id="rmaxS" aria-label="周回数の上限"></select><span aria-hidden="true">▾</span></label><span class="rl">回以下</span><button class="fclr2" data-fclr="">条件をクリア</button></div>
 </div>
 <div class="chips" id="chips"></div>
 </div></div>
@@ -231,5 +232,5 @@ body.booting #tabs{pointer-events:none}body.booting #tabs>*{visibility:hidden}
 <div class="sdb"><button id="sdPush" type="button">今すぐバックアップ</button><button id="sdSetup" type="button">接続設定をやり直す</button><button id="sdClose" type="button">閉じる</button></div>
 </dialog>
 
-<script src="boot.js?v=22"></script>
+<script src="boot.js?v=27"></script>
 </body></html>
