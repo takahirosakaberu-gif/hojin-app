@@ -64,6 +64,8 @@ with sync_playwright() as pw:
     pg.locator('#kapp button[data-cday]').first.click();pg.wait_for_timeout(300)
     pg.locator('#kapp [data-act="sta"][data-k="k"][data-v="30"]').click();pg.locator('#kapp [data-act="close"]').first.click();pg.wait_for_timeout(4500)
     check('data.json' in puts,'記録がGitHub（偽物）へ送られる');pg.screenshot(path=SH+'/5_calendar.png')
+    pg.locator('#kapp button[data-cday="2026-12-18"]').click();pg.wait_for_timeout(300);sh=pg.inner_text('#kapp #sheet')
+    check('制限時間の合計' in sh and '2分' in sh.split('制限時間の合計')[1][:8],'カレンダーの日の画面に計算個別の制限時間の合計 '+sh.split('制限時間の合計')[1][:8].replace('\n',' ') if '制限時間の合計' in sh else 'カレンダーの日の画面に計算個別の制限時間の合計（無し）');pg.screenshot(path=SH+'/5c_calendar_day.png');pg.locator('#kapp [data-act="close"]').first.click();pg.wait_for_timeout(300)
     ev=json.loads(store['data.json'])['k'].get('ev',{});lec=sorted((d,x) for d,a in ev.items() for x in a if d>='2027')
     check(len(lec)==23 and ev.get('2027-01-13')==['第31講'] and ev.get('2027-01-16')==['第32講'] and ev.get('2027-03-31')==['第53講'] and '2027-01-14' not in ev and '第30講' in ev.get('2026-12-19',[]),'講義（第31〜53講、1/13から3/31の水・土）がカレンダーに入り、保存される '+str(lec[:2])+'…'+str(lec[-1:]))
     pg.locator('#kapp [data-cm="1"]').click();pg.wait_for_timeout(400);check(pg.locator('#kapp .cev',has_text='第31講').count()==1,'1月のカレンダーに第31講');pg.screenshot(path=SH+'/5b_calendar_jan.png')

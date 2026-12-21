@@ -36,7 +36,7 @@ $('#grid').innerHTML=gcol(0,9)+gcol(9,18);
 document.querySelectorAll('#seg [data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));
 
 {const wl=wsel.length?wsel.map(x=>x==='未'?'未設定':x).join('・'):'すべて';$('#wbtn').textContent='重さ：'+wl+' ▾';$('#wbtn').setAttribute('aria-pressed',wsel.length>0);document.querySelectorAll('#wpop [data-wf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wf===''?!wsel.length:wsel.includes(b.dataset.wf)))}
-$('#rmin').textContent=rmin;$('#rmax').textContent=rmax>=99?'上限なし':rmax;{const FL={todo:'未着手',stale:'回転待ち',done:'着手済',dead:'期限切れ'},a=[];if(FL[f])a.push(FL[f]);if(wsel.length)a.push('重さ：'+wsel.map(x=>x==='未'?'未設定':x).join('・'));if(rmin>0||rmax<99)a.push(rmin+'〜'+(rmax>=99?'':rmax)+'回');$('#fsum').textContent=a.length?a.join('／'):'条件なし';$('#fbtn').setAttribute('aria-pressed',String(a.length>0))}
+{const a=$('#rminS'),b=$('#rmaxS'),N=[...Array(21).keys()];/* 周回数 is chosen from a list (0〜20, 上限なし) */if(!a.options.length){a.innerHTML=N.map(n=>'<option value="'+n+'">'+n+'</option>').join('');b.innerHTML=N.map(n=>'<option value="'+n+'">'+n+'</option>').join('')+'<option value="99">上限なし</option>'}a.value=String(Math.min(rmin,20));b.value=rmax>=99?'99':String(Math.min(rmax,20))}{const FL={todo:'未着手',stale:'回転待ち',done:'着手済',dead:'期限切れ'},a=[];if(FL[f])a.push(FL[f]);if(wsel.length)a.push('重さ：'+wsel.map(x=>x==='未'?'未設定':x).join('・'));if(rmin>0||rmax<99)a.push(rmin+'〜'+(rmax>=99?'':rmax)+'回');$('#fsum').textContent=a.length?a.join('／'):'条件なし';$('#fbtn').setAttribute('aria-pressed',String(a.length>0))}
 $('#chips').innerHTML=CH.map((c,i)=>'<button data-ch="'+i+'">'+(i+1)+' '+c[0]+'</button>').join('');
 let html='';
 CH.forEach((c,i)=>{const all=T.filter(t=>t.ch===i);const rows=all.filter(vis);if(!rows.length)return;
@@ -136,9 +136,9 @@ if(d.act==='wt'){o.w=d.v;put(id,o,id+' の重さを変更')}}});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
 document.addEventListener('click',e=>{const p=$('#wpop');if(p&&!p.hidden&&!e.target.closest('#wpop,#wbtn'))p.hidden=true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty)save(true)});
-$('#app').addEventListener('change',e=>{if(e.target.id==='memo')memoSave()});
+$('#app').addEventListener('change',e=>{if(e.target.id==='memo')memoSave();if(e.target.id==='rminS'){rmin=+e.target.value;if(rmax<rmin)rmax=rmin;render()}if(e.target.id==='rmaxS'){rmax=+e.target.value;if(rmin>rmax)rmin=rmax;render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(openId||pickId||logOpen))closeSheet()});
-if(window.HJ)HJ.rApi={T,CH,get,rerender:()=>render(),rec(id,d){const o=get(id),i=o.d.indexOf(d);if(i>=0){o.d.splice(i,1);put(id,o,id+' の '+md(d)+' を外す');return false}o.d.push(d);put(id,o,id+' に '+md(d)+' を記録');return true}};
+if(window.HJ)HJ.rApi={T,CH,get,stale,dead:id=>{if(!tot(id))return false;const l=lastD(id);return !l||ago(l)>=28},rerender:()=>render(),rec(id,d){const o=get(id),i=o.d.indexOf(d);if(i>=0){o.d.splice(i,1);put(id,o,id+' の '+md(d)+' を外す');return false}o.d.push(d);put(id,o,id+' に '+md(d)+' を記録');return true}};
 render();setSt('読み込み中…');
 (async()=>{try{art=(window.claude&&window.claude.use)?await window.claude.use('artifact'):null}catch(e){art=null}
 if(!art){try{const l=JSON.parse(localStorage.getItem(LS)||'null');if(l&&l.t&&(l.saved||0)>(S.saved||0)){S=l;render()}}catch(e){}setSt('この端末に保存')}

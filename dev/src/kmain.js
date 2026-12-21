@@ -255,7 +255,9 @@ h+='<h4>勉強時間</h4><div class="stl2">'+SC.map(([k,n])=>{const v=so[k]||0;r
 const ev=evs()[cz]||[];h+='<h4>予定（講義・テストなど）</h4>'+(ev.length?ev.map((s,i)=>'<div class="evr">'+evTag(s)+'<span></span><label class="evmv">日付を変更<input type="date" data-evmv="'+i+'" value="'+cz+'" aria-label="'+esc(s)+'の日付"></label><button class="btn" data-act="evdel" data-i="'+i+'">削除</button></div>').join(''):'<p class="sub">なし</p>')+'<div class="gadd"><input id="evIn" placeholder="例：第31講／確認テスト⑤"><button class="btn" data-act="evadd">追加</button></div>';
 const kl=a=>a.slice().sort((p,q)=>T.indexOf(p.t)-T.indexOf(q.t)).map(y=>'<div class="ci"><span class="mk '+CLS[y.m]+'">'+dp(y.m)+'</span><span class="bkl">'+BK[y.t.b]+'</span><b>'+esc(lab(y.t))+'</b><span class="cnm">'+esc(y.t.n)+'</span>'+(y.g&&y.g.length?y.g.map(g=>'<span class="gtag">'+esc(g)+'</span>').join(''):'')+'</div>').join('');
 const ra=HJ.rApi;
-CAT.forEach(c=>{const a=e[c[0]];h+='<h4>'+c[1]+'（'+a.length+'）</h4>';if(!a.length){h+='<p class="sub">'+(c[0]==='rq'?'まだ記録する場所がありません':'なし')+'</p>';return}
+CAT.forEach(c=>{const a=e[c[0]];h+='<h4>'+c[1]+'（'+a.length+'）</h4>';
+/* 計算個別: the 制限時間 of what was done that day, simply added up */
+if(c[0]==='ki'&&a.length){const tm=a.reduce((s,y)=>s+(+y.t.tm||0),0),no=a.filter(y=>!(+y.t.tm)).length;h+='<div class="rvtm"><span>制限時間の合計</span><b>'+fmt(tm)+'</b>'+(no?'<span class="sub">（時間の無い '+no+'問を除く）</span>':'')+'</div>'}if(!a.length){h+='<p class="sub">'+(c[0]==='rq'?'まだ記録する場所がありません':'なし')+'</p>';return}
 if(c[0]==='ra')h+=a.slice().sort((p,q)=>ra.T.indexOf(p.t)-ra.T.indexOf(q.t)).map(y=>'<div class="ci"><span class="bkl">'+esc(ra.CH[y.t.ch][0])+'</span><b>'+esc(y.t.id)+'</b><span class="cnm">'+esc(y.t.n)+'</span></div>').join('');
 else h+=kl(a)});
 $('#sheet').innerHTML=h;$('#ov').classList.add('show')}
