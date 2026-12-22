@@ -24,9 +24,9 @@ const QR=id=>!!(S.qr&&S.qr[id]);let qe=false;
 function setQR(id,on){S.qr=S.qr||{};if(on)S.qr[id]=1;else delete S.qr[id];gChanged()}
 if(window.HJBOOT&&HJBOOT.QM&&!S.qs){Object.keys(HJBOOT.QM).forEach(id=>{if(!S.t[id])S.t[id]={h:[{m:HJBOOT.QM[id]}]}});S.qs=1}
 const LS='hojin-keisan-v1',UI='hojin-keisan-ui';
-let pop='',mz=null,gz=null,rz=null,cz=null,cY=0,cM=0,fg='',noSheet=false,rvf='all',rvfs=[],rvfr=[],rvs='no';let art=null,timer=null,dirty=false,openId=null,tt=null,fb=-1,fs='all',fr=[],srt='no',addM='○';
-let rvt={fA:'all',fR:'all',w:[],k:[],xO:false,mn:0,mx:99,dn:'all'},rvp='',rvc={fb:-1,fr:[],fs:'all',fg:'',srt:'no',dn:'all'},rvcp='',rvk='r',rvsub='list',inh='off',ia='all',isrc='all',im='all',iok='todo',ig=null,tz=null,tArm=null;
-{let u=S.ui||null;try{u=JSON.parse(sessionStorage.getItem(UI)||'null')||u}catch(e){}if(u){fb=u.fb??-1;fs=u.fs||'all';fr=u.fr||[];srt=u.srt||'no';fg=u.fg||'';rvf='all';rvfs=Array.isArray(u.rvfs)?u.rvfs:(u.rvf&&u.rvf!=='all'?[u.rvf]:[]);rvsub=u.rvsub||'list';rvfr=Array.isArray(u.rvfr)?u.rvfr.filter(f=>f==='todo'||f==='done'||f==='stale'||f==='dead'||/^w[軽中重未]$/.test(f)):[];rvk=u.rvk==='k'?'k':'r';if(u.rvt&&typeof u.rvt==='object')rvt=Object.assign(rvt,u.rvt);if(u.rvc&&typeof u.rvc==='object')rvc=Object.assign(rvc,u.rvc);rvs=u.rvs||'no';const y=u.y||0;if(!window.HJ)[60,300,900].forEach(ms=>setTimeout(()=>{if(Math.abs(scrollY-y)>40)scrollTo(0,y)},ms))}}
+let pop='',mz=null,gz=null,rz=null,cz=null,cY=0,cM=0,fg='',noSheet=false,rvf='all',rvfs=[],rvfr=[],rvs='no';let art=null,timer=null,dirty=false,openId=null,tt=null,fb=-1,fs='all',fsm=[],fr=[],srt='no',addM='○';
+let rvt={fA:'all',fR:'all',w:[],k:[],xO:false,mn:0,mx:99,dn:'all'},rvp='',rvc={fb:-1,fr:[],fs:'all',fg:'',srt:'no',dn:'all',mk:[]},rvcp='',rvk='r',rvsub='list',inh='off',ia='all',isrc='all',im='all',iok='todo',ig=null,tz=null,tArm=null;
+{let u=S.ui||null;try{u=JSON.parse(sessionStorage.getItem(UI)||'null')||u}catch(e){}if(u){fb=u.fb??-1;fs=u.fs||'all';fsm=Array.isArray(u.fsm)?u.fsm.filter(f=>KFS.some(x=>x[0]===f&&f!=='all')):(fs!=='all'?[fs]:[]);fr=u.fr||[];srt=u.srt||'no';fg=u.fg||'';rvf='all';rvfs=Array.isArray(u.rvfs)?u.rvfs:(u.rvf&&u.rvf!=='all'?[u.rvf]:[]);rvsub=u.rvsub||'list';rvfr=Array.isArray(u.rvfr)?u.rvfr.filter(f=>f==='todo'||f==='done'||f==='stale'||f==='dead'||/^w[軽中重未]$/.test(f)):[];rvk=u.rvk==='k'?'k':'r';if(u.rvt&&typeof u.rvt==='object')rvt=Object.assign(rvt,u.rvt);if(u.rvc&&typeof u.rvc==='object')rvc=Object.assign(rvc,u.rvc);rvs=u.rvs||'no';const y=u.y||0;if(!window.HJ)[60,300,900].forEach(ms=>setTimeout(()=>{if(Math.abs(scrollY-y)>40)scrollTo(0,y)},ms))}}
 const get=id=>{const o=S.t[id]||{};return{h:(o.h||[]).map(x=>({m:x.m,d:x.d||null,g:(x.g||[]).slice(),n:x.n||''})),m:o.m||''}};
 const sortH=h=>h.sort((a,b)=>(a.d?1:0)-(b.d?1:0)||(a.d&&b.d?a.d.localeCompare(b.d):0));
 const put=(id,o,msg)=>{if(!HJ.kReady){toast('計算の記録を読み込み中です。少し待ってから押してください',false);return}S.h=S.h||[];S.h.push({id,p:S.t[id]?JSON.parse(JSON.stringify(S.t[id])):null,m:msg});if(S.h.length>40)S.h.shift();sortH(o.h);const k={};if(o.h.length)k.h=o.h.map(x=>{const r={m:x.m};if(x.d)r.d=x.d;if(x.g&&x.g.length)r.g=x.g;if(x.n)r.n=x.n;return r});if(o.m)k.m=o.m;if(Object.keys(k).length)S.t[id]=k;else delete S.t[id];changed()};
@@ -38,9 +38,10 @@ const lastD=id=>{const h=get(id).h.filter(x=>x.d);return h.length?h[h.length-1].
 const stale=id=>{if(!get(id).h.length)return false;const l=lastD(id);return !l||ago(l)>=STALE};
 const lab=t=>t.tot?t.no.replace('総','総合'):t.no;
 const setSt=s=>{$('#st').textContent=s};
-function vis(t){return visC(t,fb,fr,fs,fg)}
+function vis(t){return visC(t,fb,fr,fsm,fg)}
 function visC(t,fb,fr,fs,fg){if(fb>=0&&t.b!==fb)return false;if(fg&&!get(t.id).h.some(x=>x.g.includes(fg)))return false;if(fr.length&&!fr.includes(t.r))return false;const l=last(t.id);
-if(fs==='x')return l==='×';if(fs==='t')return l==='△';if(fs==='xt')return l==='×'||l==='△';if(fs==='d')return l==='D';if(fs==='o')return l==='○';if(fs==='todo')return !l;if(fs==='stale')return stale(t.id);return true}
+const F=Array.isArray(fs)?fs:(fs&&fs!=='all'?[fs]:[]);if(!F.length)return true;/* 複数選んだときは、どれかに当てはまれば出す */
+return F.some(f=>f==='x'?l==='×':f==='t'?l==='△':f==='xt'?(l==='×'||l==='△'):f==='d'?l==='D':f==='o'?l==='○':f==='todo'?!l:f==='stale'?stale(t.id):true)}
 const inRv=(k,id)=>(S.rv||[]).some(x=>x.k===k&&x.id===id);
 const doneK=(id,a)=>get(id).h.some(x=>x.d&&x.d>=a);
 const doneR=(id,a)=>{const ra=HJ.rApi;return !!ra&&ra.get(id).d.some(d=>d>=a)};
@@ -112,12 +113,13 @@ if(d.act==='tmdel'&&mi){te.ms=te.ms.filter(m=>m!==mi);gChanged('ミスを1件消
 if(d.act==='tdel'){if(tArm!==te.id){tArm=te.id;tView();return true}S.tests=S.tests.filter(t=>t!==te);tArm=null;tz=null;$('#ov').classList.remove('show');gChanged('テストを消しました');return true}}
 return false}
 const qprog=()=>{const q=T.filter(isQ);return{d:q.filter(t=>last(t.id)).length,n:q.length}};
+const rvDn=(dn,cnt)=>[['todo','未'],['done','済']].map(f=>'<button data-rvdn="'+f[0]+'" aria-pressed="'+(dn===f[0])+'">'+f[1]+'<span class="cn">'+cnt(f[0])+'</span></button>').join('');
 function renderRv(){const ra=HJ.rApi,L=S.rv||[];
 const ks=L.filter(x=>x.k==='k'&&BY[x.id]),rs=L.filter(x=>x.k==='r'&&ra&&ra.T.some(t=>t.id===x.id));
 const n=ks.length+rs.length,done=ks.filter(dnX).length+rs.filter(dnX).length;
 /* second level inside the list: 理論 (暗記＋理論問題集) / 計算 */
 const kA=ks.filter(x=>!isQ(BY[x.id])),qA=ks.filter(x=>isQ(BY[x.id])),rA=rs.concat(qA),isK=rvk==='k',kn=isK?'計算':'理論',cur=isK?kA:rA,cD=cur.filter(dnX).length;
-const kPass=x=>visC(BY[x.id],rvc.fb,rvc.fr,rvc.fs,rvc.fg)&&(rvc.dn==='all'||rvc.dn===(dnX(x)?'done':'todo'));
+const kInB=x=>rvc.fb<0||BY[x.id].b===rvc.fb,kPass=x=>kInB(x)&&(!rvc.mk.length||rvc.mk.includes(rmk(x)))&&(rvc.dn==='all'||rvc.dn===(dnX(x)?'done':'todo'));
 /* 理論の側は理論ページと同じ絞り込み：着手・回転（14日・28日）・重さ・ランク・除外（ランク外）・周回数。重さとランクは理論暗記だけにある */
 const sdOf=(x,f)=>{if(x.k==='r')return !!ra[f](x.id);const l=lastD(x.id);return !!get(x.id).h.length&&(!l||ago(l)>=(f==='dead'?28:14))},RKm=(ra&&ra.RK)||{},HASRK=Object.keys(RKm).length>0,totX=x=>x.k==='r'?ra.tot(x.id):get(x.id).h.length,
 rPass=x=>{const n=totX(x),o=x.k==='r'?ra.get(x.id):null;if(rvt.fA==='todo'&&(n||(o&&o.s==='保留')))return false;if(rvt.fA==='done'&&!n)return false;if(rvt.fR!=='all'&&!sdOf(x,rvt.fR))return false;if(rvt.w.length&&!(o&&rvt.w.includes(o.w)))return false;if(HASRK&&rvt.k.length&&!(o&&rvt.k.includes(RKm[x.id]||'外')))return false;if(HASRK&&rvt.xO&&o&&!RKm[x.id])return false;if(rvt.dn&&rvt.dn!=='all'&&rvt.dn!==(dnX(x)?'done':'todo'))return false;return n>=rvt.mn&&n<=rvt.mx},pass=x=>isK?kPass(x):rPass(x);
@@ -128,24 +130,18 @@ const tmN=x=>+BY[x.id].tm||0,tmSum=kA.reduce((a,x)=>a+tmN(x),0),kD=kA.filter(dnX
 /* the time still to do: problems that became 済 are taken off the total */
 if(isK&&kA.length)h+='<div class="rvtm"><span>合計所要時間 残り</span><b>'+fmt(tmSum-tmDone)+'</b><span class="sub">'+(kA.length-kD.length)+'問　合計 '+fmt(tmSum)+(tmDone?'から済 '+kD.length+'問・'+fmt(tmDone)+'を引いた時間':'')+(tmNo?'（時間の無い '+tmNo+'問を除く）':'')+'</span></div>';if(isK&&kA.length){const sv=kA.filter(pass),sD=sv.filter(dnX),st=sv.reduce((a,x)=>a+tmN(x),0),sd=sD.reduce((a,x)=>a+tmN(x),0);h+='<div class="rvtm sv"><span>表示中の所要時間</span><b>'+fmt(st)+'</b><span class="sub">表示中 '+sv.length+'問'+(sD.length?'（うち済 '+sD.length+'問・'+fmt(sd)+'）':'')+'</span></div>'}}
 /* 計算の側：計算ページと同じ絞り込み（問題集・ランク・回転・ミスの型・並べ替え）に、最後に復習の未・済 */
-if(cur.length&&isK){const c=rvc,bl=c.fb<0?'すべて':BK[c.fb],rl=c.fr.length?c.fr.slice().sort().join('・'):'すべて',sl=(KFS.find(x=>x[0]===c.fs)||KFS[0])[1],gl=c.fg||'すべて',dl={all:'すべて',todo:'未',done:'済'}[c.dn],any=c.fb>=0||c.fr.length>0||c.fs!=='all'||!!c.fg||c.dn!=='all';
-const cb=(k,name,val,act)=>'<button class="fchip'+(act?' act':'')+'" data-rvcp="'+k+'" aria-expanded="'+(rvcp===k)+'">'+name+'：<b>'+esc(val)+'</b> ▾</button>';
-h+='<div class="seg rvseg rvcf">'+cb('b','問題集',bl,c.fb>=0)+cb('r','ランク',rl,c.fr.length>0)+cb('s','回転',sl,c.fs!=='all')+cb('g','ミスの型',gl,!!c.fg)+cb('d','復習',dl,c.dn!=='all')+(any?'<button class="fclr" data-act="rvcclr">条件をクリア</button>':'')+'<span class="sp"></span><button data-rvcsrt="'+(c.srt==='no'?'pri':'no')+'">'+(c.srt==='no'?'番号順':'優先順')+' ⇅</button><span class="vc">'+kA.filter(pass).length+'問</span></div>';
-let p='';const gc=g=>kA.filter(x=>get(x.id).h.some(y=>y.g.includes(g))).length;
-if(rvcp==='b')p=[[-1,'すべて']].concat(BK.map((b,i)=>[i,b]).filter(x=>x[0]<5&&kA.some(y=>BY[y.id].b===x[0]))).map(x=>'<button data-rvcb="'+x[0]+'" aria-pressed="'+(c.fb===x[0])+'">'+x[1]+'</button>').join('');
-if(rvcp==='r')p=['A','B','C'].map(r=>'<button data-rvcr="'+r+'" aria-pressed="'+c.fr.includes(r)+'">'+r+'ランク</button>').join('')+'<span class="hint">複数選べます</span>';
-if(rvcp==='s')p=KFS.map(x=>'<button data-rvcs="'+x[0]+'" aria-pressed="'+(c.fs===x[0])+'">'+x[1]+'</button>').join('');
-if(rvcp==='g')p=[['','すべて']].concat(GEN().map(g=>[g,g+' '+gc(g)])).map(x=>'<button data-rvcg="'+esc(x[0])+'" aria-pressed="'+(c.fg===x[0])+'">'+esc(x[1])+'</button>').join('');
-if(rvcp==='d')p=[['all','すべて'],['todo','未'],['done','済']].map(x=>'<button data-rvcd="'+x[0]+'" aria-pressed="'+(c.dn===x[0])+'">'+x[1]+'</button>').join('');
-if(p)h+='<div class="fpop"><div class="fpi">'+p+'</div></div>'}
+/* 計算の側：問題集（計算ページと同じ選び方）と、記号（○・D・△・×、複数選べる）・復習の未・済を一番上に並べる */
+if(cur.length&&isK){const c=rvc,inB=kA.filter(kInB),cnt=f=>inB.filter(x=>f==='todo'?!dnX(x):f==='done'?dnX(x):rmk(x)===f).length;
+h+='<div class="seg rvseg rvcf"><button class="fchip'+(c.fb>=0?' act':'')+'" data-rvcp="b" aria-expanded="'+(rvcp==='b')+'">問題集：<b>'+esc(c.fb<0?'すべて':BK[c.fb])+'</b> ▾</button><span class="sp"></span>'+MK.map(m=>'<button data-rvcm="'+m+'" aria-pressed="'+c.mk.includes(m)+'">'+dp(m)+'<span class="cn">'+cnt(m)+'</span></button>').join('')+'<span class="sp"></span>'+rvDn(c.dn,cnt)+'<span class="vc">'+kA.filter(pass).length+'問</span></div>';
+if(rvcp==='b')h+='<div class="fpop"><div class="fpi">'+[[-1,'すべて']].concat(BK.map((b,i)=>[i,b]).filter(x=>x[0]<5&&kA.some(y=>BY[y.id].b===x[0]))).map(x=>'<button data-rvcb="'+x[0]+'" aria-pressed="'+(c.fb===x[0])+'">'+x[1]+'</button>').join('')+'</div></div>'}
 if(cur.length&&!isK){const sel=(k,lb,opts)=>'<label class="rsel'+(rvt[k]!=='all'?' on':'')+'"><select data-rvt="'+k+'" aria-label="'+lb+'">'+opts.map(([v,t])=>'<option value="'+v+'"'+(rvt[k]===v?' selected':'')+'>'+t+'</option>').join('')+'</select><span aria-hidden="true">▾</span></label>',nm=(a,f,all)=>a.length?a.map(f).join('・'):all,N=[...Array(21).keys()];
-h+='<div class="seg rvseg rvtf">'+sel('fA','着手',[['all','着手：すべて'],['done','着手済のみ'],['todo','未着手のみ']])+sel('fR','回転',[['all','回転：すべて'],['stale','回転待ち（14日以上）'],['dead','期限切れ（28日以上）']])+'<button data-rvpop="w" aria-pressed="'+(rvt.w.length>0)+'">重さ：'+nm(rvt.w,x=>x,'すべて')+' ▾</button>'+(HASRK?'<button data-rvpop="k" aria-pressed="'+(rvt.k.length>0)+'">ランク：'+nm(rvt.k,x=>x==='外'?'ランク外':x,'すべて')+' ▾</button><button data-rvxo="" aria-pressed="'+rvt.xO+'">除外：ランク外</button>':'')+sel('dn','復習',[['all','復習：すべて'],['todo','復習：未'],['done','復習：済']])+'</div>';
+h+='<div class="seg rvseg rvtf">'+sel('fA','着手',[['all','着手：すべて'],['done','着手済のみ'],['todo','未着手のみ']])+sel('fR','回転',[['all','回転：すべて'],['stale','回転待ち（14日以上）'],['dead','期限切れ（28日以上）']])+'<button data-rvpop="w" aria-pressed="'+(rvt.w.length>0)+'">重さ：'+nm(rvt.w,x=>x,'すべて')+' ▾</button>'+(HASRK?'<button data-rvpop="k" aria-pressed="'+(rvt.k.length>0)+'">ランク：'+nm(rvt.k,x=>x==='外'?'ランク外':x,'すべて')+' ▾</button><button data-rvxo="" aria-pressed="'+rvt.xO+'">除外：ランク外</button>':'')+'<span class="sp"></span>'+rvDn(rvt.dn||'all',f=>cur.filter(x=>f==='done'?dnX(x):!dnX(x)).length)+'</div>';
 if(rvp==='w'||rvp==='k'){const L=rvp==='w'?[['軽','軽'],['中','中'],['重','重']]:[['A','A'],['B','B'],['C','C'],['外','ランク外']],cur2=rvt[rvp];h+='<div class="seg rvpop"><span class="sl">'+(rvp==='w'?'重さ':'ランク')+'（複数選べます）</span>'+L.map(([v,t])=>'<button data-rvpv="'+v+'" aria-pressed="'+cur2.includes(v)+'">'+t+'</button>').join('')+'<button data-rvpv="" aria-pressed="'+!cur2.length+'">すべて</button><button class="cl" data-rvpop="">閉じる</button></div>'}
-h+='<div class="seg rvseg rvrng"><span class="sl">周回数</span><label class="rsel"><select data-rvt="mn" aria-label="周回数の下限">'+N.map(n=>'<option value="'+n+'"'+(rvt.mn===n?' selected':'')+'>'+n+'</option>').join('')+'</select><span aria-hidden="true">▾</span></label><span class="sl">回以上 〜</span><label class="rsel"><select data-rvt="mx" aria-label="周回数の上限">'+N.map(n=>'<option value="'+n+'"'+(rvt.mx===n?' selected':'')+'>'+n+'</option>').join('')+'<option value="99"'+(rvt.mx>=99?' selected':'')+'>上限なし</option></select><span aria-hidden="true">▾</span></label><span class="sl">回以下</span><button class="cl" data-act="rvtclr">条件をクリア</button></div>'}
+h+='<div class="seg rvseg rvrng"><span class="sl">周回数</span><label class="rsel"><select data-rvt="mn" aria-label="周回数の下限">'+N.map(n=>'<option value="'+n+'"'+(rvt.mn===n?' selected':'')+'>'+n+'</option>').join('')+'</select><span aria-hidden="true">▾</span></label><span class="sl">回以上 〜</span><label class="rsel"><select data-rvt="mx" aria-label="周回数の上限">'+N.map(n=>'<option value="'+n+'"'+(rvt.mx===n?' selected':'')+'>'+n+'</option>').join('')+'<option value="99"'+(rvt.mx>=99?' selected':'')+'>上限なし</option></select><span aria-hidden="true">▾</span></label><span class="sl">回以下</span></div>'}
 if(cur.length)h+='<div class="line"><button class="btn" data-act="rvdone"'+(cD?'':' disabled')+'>'+kn+'の済を外す</button><button class="btn'+(arm?' warn':'')+'" data-act="rvall">'+(arm?'もう一度押すと'+kn+'をすべて外します':kn+'をすべて外す')+'</button></div>';
 h+='</div>';
 if(!n)h+='<p class="empty">まだ何も入っていません。</p>';else if(!cur.length)h+='<p class="empty">'+kn+'の問題はまだ入っていません。</p>';
-const kv=isK?kA.filter(pass):[],qv=isK?[]:qA.filter(pass),rv=isK?[]:rs.filter(pass);const kno=(a,b)=>T.indexOf(BY[a.id])-T.indexOf(BY[b.id]),ksort=a=>a.slice().sort(isK&&rvc.srt==='pri'?((x,y)=>RANK[last(x.id)]-RANK[last(y.id)]||(lastD(x.id)||'').localeCompare(lastD(y.id)||'')||kno(x,y)):kno);
+const kv=isK?kA.filter(pass):[],qv=isK?[]:qA.filter(pass),rv=isK?[]:rs.filter(pass);const kno=(a,b)=>T.indexOf(BY[a.id])-T.indexOf(BY[b.id]),ksort=a=>a.slice().sort(kno);
 if(cur.length&&!kv.length&&!rv.length&&!qv.length)h+='<p class="empty">この条件に当てはまる問題はありません。</p>';
 /* grouped as on the other pages: 計算 by book (1-1, 1-2 …); 理論暗記 by chapter and 理論個別 by 大分類, as on the 理論 pages */
 const byB=(a,i)=>a.filter(x=>BY[x.id].b===i),krw=x=>row(BY[x.id],x),pg=a=>'<span class="pg">済 '+a.filter(dnX).length+' / '+a.length+'</span>',hd=(lb,a)=>'<section class="bk"><div class="bkh"><h2>'+lb+'</h2>'+pg(a)+'</div>',ul=(v,f)=>'<ul class="rows">'+v.map(f).join('')+'</ul>',chh=(k,nm,a)=>'<div class="chh"><h3><b>'+k+'</b>'+esc(nm)+'</h3>'+pg(a)+'</div>';
@@ -287,14 +283,14 @@ $('#map').innerHTML=BK.map((b,i)=>'<div class="mrow"><span>'+b+'</span><div clas
 const vc=T.filter(vis).length;
 {const FS=KFS;
 const gc=g=>T.filter(t=>get(t.id).h.some(x=>x.g.includes(g))).length;
-const bl=fb<0?'すべて':BK[fb],rl=fr.length?fr.slice().sort().join('・'):'すべて',sl=(FS.find(x=>x[0]===fs)||FS[0])[1],gl=fg||'すべて';
+const bl=fb<0?'すべて':BK[fb],rl=fr.length?fr.slice().sort().join('・'):'すべて',sl=fsm.length?FS.filter(x=>fsm.includes(x[0])).map(x=>x[0]==='stale'?STALE+'日以上':x[1]).join('・'):'すべて',gl=fg||'すべて';
 const cb=(k,name,val,act)=>'<button class="fchip'+(act?' act':'')+'" data-pop="'+k+'" aria-expanded="'+(pop===k)+'">'+name+'：<b>'+esc(val)+'</b> ▾</button>';
-const any=fb>=0||fr.length>0||fs!=='all'||!!fg;
-$('#sb').innerHTML=cb('b','問題集',bl,fb>=0)+cb('r','ランク',rl,fr.length>0)+cb('s','回転',sl,fs!=='all')+cb('g','ミスの型',gl,!!fg)+(any?'<button class="fclr" data-act="fclr">条件をクリア</button>':'')+'<span class="sp"></span><button data-srt="'+(srt==='no'?'pri':'no')+'">'+(srt==='no'?'番号順':'優先順')+' ⇅</button><span class="vc">'+vc+'問</span>';
+const any=fb>=0||fr.length>0||fsm.length>0||!!fg;
+$('#sb').innerHTML=cb('b','問題集',bl,fb>=0)+cb('r','ランク',rl,fr.length>0)+cb('s','回転',sl,fsm.length>0)+cb('g','ミスの型',gl,!!fg)+(any?'<button class="fclr" data-act="fclr">条件をクリア</button>':'')+'<span class="sp"></span><button data-srt="'+(srt==='no'?'pri':'no')+'">'+(srt==='no'?'番号順':'優先順')+' ⇅</button><span class="vc">'+vc+'問</span>';
 let p='';
 if(pop==='b')p=[[-1,'すべて']].concat(BK.map((b,i)=>[i,b]).filter(x=>T.some(t=>t.b===x[0]))).map(x=>'<button data-fb="'+x[0]+'" aria-pressed="'+(fb===x[0])+'">'+x[1]+'</button>').join('');
 if(pop==='r')p=['A','B','C'].map(r=>'<button data-fr="'+r+'" aria-pressed="'+fr.includes(r)+'">'+r+'ランク</button>').join('')+'<span class="hint">複数選べます</span>';
-if(pop==='s')p=FS.map(x=>'<button data-fs="'+x[0]+'" aria-pressed="'+(fs===x[0])+'">'+x[1]+'</button>').join('');
+if(pop==='s')p=FS.map(x=>'<button data-fs="'+x[0]+'" aria-pressed="'+(x[0]==='all'?!fsm.length:fsm.includes(x[0]))+'">'+x[1]+'</button>').join('')+'<span class="hint">複数選べます</span>';
 if(pop==='g')p=[['','すべて']].concat(GEN().map(g=>[g,g+' '+gc(g)])).map(x=>'<button data-fg="'+esc(x[0])+'" aria-pressed="'+(fg===x[0])+'">'+esc(x[1])+'</button>').join('');
 const fp=$('#fpop');fp.hidden=!p;fp.innerHTML=p?'<div class="fpi">'+p+'</div>':''}
 let html='';
@@ -339,7 +335,7 @@ function undoLast(){const h=(S.h||[]).pop();if(!h)return;if(h.p)S.t[h.id]=h.p;el
 function toast(msg,u){$('#tmsg').textContent=msg;$('#tundo').style.display=u===false?'none':'';$('#toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('show'),4000)}
 function changed(){render();dirty=true;setSt(busy()?'未保存（閉じると保存）':'未保存');sched()}
 function sched(){clearTimeout(timer);timer=null;if(!dirty||busy())return;timer=setTimeout(()=>save(false),800)}
-function uiState(){return{fb,fs,fr,srt,fg,rvf,rvfs,rvfr,rvs,rvsub,rvk,rvt,rvc,y:Math.round(scrollY)}}
+function uiState(){return{fb,fs:fsm.length===1?fsm[0]:'all',fsm,fr,srt,fg,rvf,rvfs,rvfr,rvs,rvsub,rvk,rvt,rvc,y:Math.round(scrollY)}}
 function build(){return HJ.build()}
 HJ.kBusy=()=>!!busy();HJ.kSave=hard=>{if(dirty&&(hard||!busy())){save(true);return true}return false};
 async function save(force){if(!force&&busy())return;memoSave();missNote();if(!dirty)return;dirty=false;timer=null;S.saved=Date.now();S.ui=uiState();
@@ -347,12 +343,12 @@ try{sessionStorage.setItem(UI,JSON.stringify(S.ui))}catch(e){}
 if(art){setSt('保存中…');try{await art.publish(build());setSt('保存済み')}catch(e){const r=String((e&&(e.code||e.message))||e);setSt(/not_granted|not_writer/.test(r)?'閲覧のみ（保存不可）':/conflict/.test(r)?'他の画面の内容に更新':'保存に失敗しました')}}
 else{try{localStorage.setItem(LS,JSON.stringify(S));setSt('この端末に保存済み')}catch(e){setSt('保存できません')}}}
 function keepUI(){try{sessionStorage.setItem(UI,JSON.stringify(uiState()))}catch(e){}}
-function jump(id){const t=BY[id];if(!vis(t)){fb=-1;fs='all';fr=[];render()}const el=R.getElementById('r'+id);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.animate&&el.animate([{background:'var(--tf)'},{background:'transparent'}],{duration:1400})}}
+function jump(id){const t=BY[id];if(!vis(t)){fb=-1;fsm=[];fr=[];render()}const el=R.getElementById('r'+id);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.animate&&el.animate([{background:'var(--tf)'},{background:'transparent'}],{duration:1400})}}
 $('#app').addEventListener('click',e=>{const b=e.target.closest('button,[data-open],[data-act]');if(!b)return;const d=b.dataset;if(impClick(d,b))return;
 if(d.act==='qback'){HJ.show('r');return}
 if(arm&&d.act!=='rvall')arm=false;
 if(d.pop){pop=pop===d.pop?'':d.pop;render();return}
-if(d.act==='fclr'){fb=-1;fr=[];fs='all';fg='';pop='';render();keepUI();return}
+if(d.act==='fclr'){fb=-1;fr=[];fsm=[];fg='';pop='';render();keepUI();return}
 if(pop&&!b.closest('#sb,#fpop')){pop='';render()}
 if(rvcp&&!b.closest('.rvcf,.fpop')){rvcp='';render()}
 if(d.rvk){toggleRv(d.rvk,d.rvid);return}
@@ -371,21 +367,16 @@ if(d.rvkind){rvk=d.rvkind;arm=false;rvp='';rvcp='';render();keepUI();return}
 if(d.rvpop!=null){rvp=rvp===d.rvpop?'':d.rvpop;render();return}
 if(d.rvpv!=null){const a=rvt[rvp];if(!a)return;if(d.rvpv==='')a.length=0;else{const i=a.indexOf(d.rvpv);if(i>=0)a.splice(i,1);else a.push(d.rvpv);if(a.length===(rvp==='w'?3:4))a.length=0}render();keepUI();return}
 if(d.rvxo!=null){rvt.xO=!rvt.xO;render();keepUI();return}
-if(d.act==='rvtclr'){rvt={fA:'all',fR:'all',w:[],k:[],xO:false,mn:0,mx:99,dn:'all'};rvp='';render();keepUI();return}
 if(d.rvcp!=null){rvcp=rvcp===d.rvcp?'':d.rvcp;render();return}
+if(d.rvcm){const i=rvc.mk.indexOf(d.rvcm);if(i>=0)rvc.mk.splice(i,1);else rvc.mk.push(d.rvcm);render();keepUI();return}
+if(d.rvdn){const o=rvk==='k'?rvc:rvt;o.dn=o.dn===d.rvdn?'all':d.rvdn;render();keepUI();return}
 if(d.rvcb!=null){rvc.fb=+d.rvcb;rvcp='';render();keepUI();return}
-if(d.rvcr){const i=rvc.fr.indexOf(d.rvcr);if(i>=0)rvc.fr.splice(i,1);else rvc.fr.push(d.rvcr);if(rvc.fr.length===3)rvc.fr=[];render();keepUI();return}
-if(d.rvcs){rvc.fs=d.rvcs;rvcp='';render();keepUI();return}
-if(d.rvcg!=null){rvc.fg=d.rvcg;rvcp='';render();keepUI();return}
-if(d.rvcd){rvc.dn=d.rvcd;rvcp='';render();keepUI();return}
-if(d.rvcsrt){rvc.srt=d.rvcsrt;render();keepUI();return}
-if(d.act==='rvcclr'){rvc=Object.assign(rvc,{fb:-1,fr:[],fs:'all',fg:'',dn:'all'});rvcp='';render();keepUI();return}
 if(d.ropen){rView(d.ropen);return}
 if(rz&&d.act==='rrm'){const id=rz;rz=null;$('#ov').classList.remove('show');toggleRv('r',id);return}
 if(rz&&d.act==='radd'){toggleRv('r',rz);return}
 if(rz&&(d.act==='rday'||d.act==='rdin')){const v=d.act==='rday'?d.d:($('#rdIn')||{}).value;if(HJ.rApi&&/^\d{4}-\d\d-\d\d$/.test(v||'')&&v<=today()){const on=HJ.rApi.rec(rz,v);render();toast('理論 '+rz+(on?' に '+md(v)+' を記録しました':' の '+md(v)+' の記録を外しました'),false)}return}
 if(d.rrec){if(!HJ.rApi)return;const on=HJ.rApi.rec(d.rrec,today());render();toast('理論 '+d.rrec+(on?' に今日を記録しました':' の今日の記録を外しました'),false);return}
-if(d.act==='rvdone'){S.rv=(S.rv||[]).filter(x=>!(rvIn(x)&&dnX(x)));rvChanged('済のものを外しました');return}
+if(d.act==='rvdone'){const kn=rvk==='k'?'計算':'理論',m=(S.rv||[]).filter(x=>rvIn(x)&&dnX(x)).length;if(!m||!confirm('済になっている'+kn+'の'+m+'問を、復習リストから外します。\n本当に外してよいですか？'))return;S.rv=(S.rv||[]).filter(x=>!(rvIn(x)&&dnX(x)));rvChanged('済のものを外しました');return}
 if(d.act==='rvall'){if(!arm){arm=true;render();return}arm=false;S.rv=(S.rv||[]).filter(x=>!rvIn(x));rvChanged('復習リストの'+(rvk==='k'?'計算':'理論')+'を空にしました');return}
 if(d.rec){rec(d.rec,d.m,today());return}
 if(d.open){sheet(d.open);return}
@@ -394,7 +385,7 @@ if(d.jump){if(qe&&(mode==='q'||mode==='n')){setQR(d.jump,!QR(d.jump));return}jum
 if((d.act==='qr1'||d.act==='qr0')&&openId){const id=openId;setQR(id,d.act==='qr1');sheet(id);return}
 if(d.fb!=null){fb=+d.fb;pop='';render();keepUI();return}
 if(d.fr){const i=fr.indexOf(d.fr);if(i>=0)fr.splice(i,1);else fr.push(d.fr);if(fr.length===3)fr=[];render();keepUI();return}
-if(d.fs){fs=d.fs;pop='';render();keepUI();return}
+if(d.fs){if(d.fs==='all'){fsm=[];pop=''}else{const i=fsm.indexOf(d.fs);if(i>=0)fsm.splice(i,1);else fsm.push(d.fs)}render();keepUI();return}
 if(d.srt){srt=d.srt;render();keepUI();return}
 if(b.id==='tundo'){undoLast();return}
 if(d.fg!=null){fg=d.fg;pop='';render();keepUI();return}
