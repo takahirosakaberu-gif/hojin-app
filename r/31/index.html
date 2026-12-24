@@ -77,7 +77,7 @@ ul.rows{list-style:none;margin:0;padding:0;background:var(--paper)}
 .ub{margin-left:auto}
 [hidden]{display:none!important}
 .wpop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;padding:8px 10px;border:1px solid var(--rule);border-radius:16px;background:var(--paper)}
-.wpop .rl{color:var(--mute);font-size:14px;margin-right:4px}
+.cell.rdy.z{border-color:light-dark(rgb(220 75 96/.55),rgb(236 111 130/.65))}.num.rdy{box-shadow:inset 0 0 0 2.5px light-dark(rgb(220 75 96/.55),rgb(236 111 130/.65));border-radius:6px}.lgk.rdy{border-color:light-dark(rgb(220 75 96/.55),rgb(236 111 130/.65))}#rlg{display:inline-flex;align-items:center;gap:10px}.qeb{min-height:40px;padding:0 14px;border:1.5px solid var(--red);border-radius:20px;background:transparent;color:var(--red);font-size:14px;font-weight:700}.qeb.on{background:var(--red);color:#fff}#grid.qedit{box-shadow:inset 0 0 0 2px var(--red);border-radius:8px}.st2.sel.fs select{min-width:0;font-size:15px;padding:0 4px 0 16px;text-align:left}.st2.sel.on{background:var(--ink);border-color:var(--ink)}.st2.sel.on select,.st2.sel.on span{color:var(--bg)}#xoB[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tag.rk{border:1px solid var(--rule);background:transparent;color:var(--ink);font-weight:700}.tag.rkx{font-weight:400;color:var(--mute)}.wpop .rl{color:var(--mute);font-size:14px;margin-right:4px}
 .wpop button{min-height:44px;min-width:56px;padding:0 14px;border:1px solid var(--rule);background:var(--bg);border-radius:22px;font-size:15px}
 .wpop button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .wpop button[data-wclose]{margin-left:auto;border:0;background:transparent;color:var(--mute)}
@@ -190,17 +190,17 @@ body.booting #tabs{pointer-events:none}body.booting #tabs>*{visibility:hidden}
 <button class="qgo" id="qgo" type="button"><span class="qgt">理論問題集</span><span class="qgp" id="qprog"></span><span class="qga">→</span></button>
 <div class="stats" id="stats"></div>
 <div class="grid" id="grid"></div>
-<div class="legend"><span>升の数字＝周回数（押すとその題へ移動）</span><span><span class="lgk" style="border-color:var(--red);background:light-dark(#fdeeea,#3a1e18)"></span>1回</span><span><span class="lgk" style="border-color:light-dark(#e8762c,#d9772f);background:light-dark(#fdf1e4,#38230f)"></span>2回</span><span><span class="lgk" style="border-color:light-dark(#d9ad14,#b8920f);background:light-dark(#fdf8dc,#30290c)"></span>3回</span><span><span class="lgk" style="border-color:light-dark(#97c459,#3b6d11);background:light-dark(#eef6e4,#1a2b10)"></span>4回以上</span><span>薄い升＝低優先</span></div>
-<p class="note">初期値は11/6時点のノート写真から読み取った回数（日付なし・ノート引継ぎ分）です。各題をタップして調整できます。</p>
+<div class="legend"><span>升の数字＝周回数（押すとその題へ移動）</span><span><span class="lgk" style="border-color:var(--red);background:light-dark(#fdeeea,#3a1e18)"></span>1回</span><span><span class="lgk" style="border-color:light-dark(#e8762c,#d9772f);background:light-dark(#fdf1e4,#38230f)"></span>2回</span><span><span class="lgk" style="border-color:light-dark(#d9ad14,#b8920f);background:light-dark(#fdf8dc,#30290c)"></span>3回</span><span><span class="lgk" style="border-color:light-dark(#97c459,#3b6d11);background:light-dark(#eef6e4,#1a2b10)"></span>4回以上</span><span>薄い升＝低優先</span><span id="rlg"></span></div>
 </header>
 </div>
 <div class="bar"><div class="wrap">
 <div class="seg" id="seg0"><button id="fbtn" data-fbtn="" aria-expanded="false">フィルター ▾</button><span class="fsum" id="fsum"></span><button data-log="">日付の記録</button><span class="vc" id="vcnt"></span></div>
 <div class="fbox" id="fbox" hidden>
 <div class="seg" id="seg">
-<button data-f="all">すべて</button><button data-f="todo">未着手</button><button data-f="stale">回転待ち（14日以上）</button><button data-f="done">着手済</button><button data-f="dead">期限切れ（28日以上）</button><button data-wbtn="" id="wbtn">重さ：すべて ▾</button>
+<label class="st2 sel fs" id="faSL"><select id="faS" aria-label="着手"><option value="all">着手：すべて</option><option value="done">着手済のみ</option><option value="todo">未着手のみ</option></select><span aria-hidden="true">▾</span></label><label class="st2 sel fs" id="frSL"><select id="frS" aria-label="回転"><option value="all">回転：すべて</option><option value="stale">回転待ち（14日以上）</option><option value="dead">期限切れ（28日以上）</option></select><span aria-hidden="true">▾</span></label><button data-wbtn="" id="wbtn">重さ：すべて ▾</button><button data-kbtn="" id="kbtn" hidden>ランク：すべて ▾</button><button data-xo="" id="xoB" hidden>除外：ランク外</button>
 </div>
-<div class="wpop" id="wpop" hidden=""><span class="rl">重さ（複数選べます）</span><button data-wf="軽">軽</button><button data-wf="中">中</button><button data-wf="重">重</button><button data-wf="未">未設定</button><button data-wf="">すべて</button><button data-wclose="">閉じる</button></div>
+<div class="wpop" id="wpop" hidden=""><span class="rl">重さ（複数選べます）</span><button data-wf="軽">軽</button><button data-wf="中">中</button><button data-wf="重">重</button><button data-wf="">すべて</button><button data-wclose="">閉じる</button></div>
+<div class="wpop" id="kpop" hidden=""><span class="rl">ランク（複数選べます）</span><button data-kf="A">A</button><button data-kf="B">B</button><button data-kf="C">C</button><button data-kf="外">ランク外</button><button data-kf="">すべて</button><button data-wclose="">閉じる</button></div>
 <div class="rng" id="rng"><span class="rl">周回数</span><label class="st2 sel"><select id="rminS" aria-label="周回数の下限"></select><span aria-hidden="true">▾</span></label><span class="rl">回以上　〜</span><label class="st2 sel"><select id="rmaxS" aria-label="周回数の上限"></select><span aria-hidden="true">▾</span></label><span class="rl">回以下</span><button class="fclr2" data-fclr="">条件をクリア</button></div>
 </div>
 <div class="chips" id="chips"></div>
@@ -231,5 +231,5 @@ body.booting #tabs{pointer-events:none}body.booting #tabs>*{visibility:hidden}
 <div class="sdb"><button id="sdPush" type="button">今すぐバックアップ</button><button id="sdSetup" type="button">接続設定をやり直す</button><button id="sdClose" type="button">閉じる</button></div>
 </dialog>
 
-<script src="boot.js?v=26"></script>
+<script src="boot.js?v=31"></script>
 </body></html>
