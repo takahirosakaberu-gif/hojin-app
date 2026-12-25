@@ -99,6 +99,12 @@ with sync_playwright() as pw:
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.reload();pg.wait_for_timeout(2500)
     check(not errs and pg.evaluate('!!(window.HJ&&HJ.kApi)') and '×・△' in pg.locator('#kapp [data-pop="s"]').inner_text(),'絞り込みを覚えた状態で開き直しても計算が開き、回転の複数選択が残る '+str(errs))
     pg.click('#tabs [data-tab="v"]');pg.wait_for_timeout(400);check(pg.evaluate('HJ.tab')=='v' and '復習' in pg.inner_text('#kapp #list'),'開き直したあと復習も開く '+pg.inner_text('#kapp #list')[:60].replace('\n',' '))
+    old={'fb':-1,'fs':'xt','fr':[],'srt':'no','fg':'','rvf':'△','rvfs':['△','todo'],'rvfr':['todo'],'rvs':'mk','rvk':'k','rvsub':'list','rvc':{'fb':0,'fr':['A'],'fs':'x','fg':'計算ミス','srt':'pri','dn':'todo','mk':['×','Z']},'y':0}
+    pg.evaluate("v=>sessionStorage.setItem('hojin-keisan-ui',v)",json.dumps(old,ensure_ascii=False));errs.clear();pg.reload();pg.wait_for_timeout(2500)
+    pg.click('#tabs [data-tab="k"]');pg.wait_for_timeout(300);pg.locator('#kapp [data-pop="s"]').click();pg.wait_for_timeout(200)
+    check(not errs and '×・△' in pg.locator('#kapp [data-pop="s"]').inner_text() and pg.locator('#kapp [data-fs="xt"]').count()==0 and pg.locator('#kapp [data-fs]').count()==7,'穴の選択肢は無く、以前に保存した「穴」は×と△として読み込まれる '+str(errs))
+    pg.locator('#kapp [data-fs="all"]').click();pg.click('#tabs [data-tab="v"]');pg.wait_for_timeout(300);pg.locator('#kapp [data-rvsub="list"]').click();pg.wait_for_timeout(300)
+    check(pg.locator('#kapp [data-rvcm="×"]').get_attribute('aria-pressed')=='true' and pg.locator('#kapp [data-rvcm][aria-pressed="true"]').count()==1 and pg.locator('#kapp [data-rvdn="todo"]').get_attribute('aria-pressed')=='true' and '1-1' in pg.locator('#kapp [data-rvcp="b"]').inner_text(),'以前の版の保存状態からも、復習の計算側は問題集・記号・未済だけを正しく読み込む')
     ctx.set_offline(True);pg.reload();pg.wait_for_timeout(2500);check('booting' not in pg.evaluate('document.body.className'),'オフラインでも起動')
     check(pg.evaluate("JSON.stringify(Object.values(HJ.k().ev).flat().filter(x=>/^第(3[1-9]|4\\d|5[0-3])講$/.test(x)).length)")=='23','開き直しても講義が二重に入らない')
     ctx.set_offline(False)

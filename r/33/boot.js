@@ -1,5 +1,5 @@
 (()=>{
-const V='28',LSR='hojin-riron-v1',LSK='hojin-keisan-v1';
+const V='33',LSR='hojin-riron-v1',LSK='hojin-keisan-v1';
 const K={gh:'hj-gh',content:'hj-content',sha:'hj-sha',last:'hj-last',pend:'hj-pend'};
 const $=s=>document.querySelector(s);
 const IN_REL=/\/r\/\d+\/(index\.html)?$/.test(location.pathname),ROOT=new URL(IN_REL?'../../':'./',location.href).href,PIN='hj-pin';

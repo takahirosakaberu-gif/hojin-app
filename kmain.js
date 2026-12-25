@@ -24,13 +24,13 @@ const QR=id=>!!(S.qr&&S.qr[id]);let qe=false;
 function setQR(id,on){S.qr=S.qr||{};if(on)S.qr[id]=1;else delete S.qr[id];gChanged()}
 if(window.HJBOOT&&HJBOOT.QM&&!S.qs){Object.keys(HJBOOT.QM).forEach(id=>{if(!S.t[id])S.t[id]={h:[{m:HJBOOT.QM[id]}]}});S.qs=1}
 const LS='hojin-keisan-v1',UI='hojin-keisan-ui';
-let pop='',mz=null,gz=null,rz=null,cz=null,cY=0,cM=0,fg='',noSheet=false,rvf='all',rvfs=[],rvfr=[],rvs='no';let art=null,timer=null,dirty=false,openId=null,tt=null,fb=-1,fs='all',fsm=[],fr=[],srt='no',addM='○';
-let rvo=false,rvt={fA:'all',fR:'all',w:[],k:[],xO:false,mn:0,mx:99,dn:'all'},rvp='',rvc={fb:-1,fr:[],fs:'all',fg:'',srt:'no',dn:'all',mk:[]},rvcp='',rvk='r',rvsub='list',inh='off',ia='all',isrc='all',im='all',iok='todo',ig=null,tz=null,tArm=null;
-{let u=S.ui||null;try{u=JSON.parse(sessionStorage.getItem(UI)||'null')||u}catch(e){}if(u){fb=u.fb??-1;fs=u.fs||'all';fsm=Array.isArray(u.fsm)?u.fsm.filter(f=>['xt','x','t','d','o','stale','todo'].includes(f)):(fs!=='all'?[fs]:[]);fr=u.fr||[];srt=u.srt||'no';fg=u.fg||'';rvf='all';rvfs=Array.isArray(u.rvfs)?u.rvfs:(u.rvf&&u.rvf!=='all'?[u.rvf]:[]);rvsub=u.rvsub||'list';rvfr=Array.isArray(u.rvfr)?u.rvfr.filter(f=>f==='todo'||f==='done'||f==='stale'||f==='dead'||/^w[軽中重未]$/.test(f)):[];rvk=u.rvk==='k'?'k':'r';if(u.rvt&&typeof u.rvt==='object')rvt=Object.assign(rvt,u.rvt);if(u.rvc&&typeof u.rvc==='object')rvc=Object.assign(rvc,u.rvc);rvs=u.rvs||'no';const y=u.y||0;if(!window.HJ)[60,300,900].forEach(ms=>setTimeout(()=>{if(Math.abs(scrollY-y)>40)scrollTo(0,y)},ms))}}
+let pop='',mz=null,gz=null,rz=null,cz=null,cY=0,cM=0,fg='',noSheet=false;let art=null,timer=null,dirty=false,openId=null,tt=null,fb=-1,fs='all',fsm=[],fr=[],srt='no',addM='○';
+let rvo=false,rvt={fA:'all',fR:'all',w:[],k:[],xO:false,mn:0,mx:99,dn:'all'},rvp='',rvc={fb:-1,dn:'all',mk:[]},rvcp='',rvk='r',rvsub='list',inh='off',ia='all',isrc='all',im='all',iok='todo',ig=null,tz=null,tArm=null;
+{let u=S.ui||null;try{u=JSON.parse(sessionStorage.getItem(UI)||'null')||u}catch(e){}if(u){fb=u.fb??-1;fs=u.fs||'all';fsm=[...new Set((Array.isArray(u.fsm)?u.fsm:(fs!=='all'?[fs]:[])).flatMap(f=>f==='xt'?['x','t']:[f]))].filter(f=>['x','t','d','o','stale','todo'].includes(f));fr=u.fr||[];srt=u.srt||'no';fg=u.fg||'';rvsub=u.rvsub||'list';rvk=u.rvk==='k'?'k':'r';if(u.rvt&&typeof u.rvt==='object')rvt=Object.assign(rvt,u.rvt);if(u.rvc&&typeof u.rvc==='object'){const c=u.rvc;if(Number.isInteger(c.fb))rvc.fb=c.fb;if(['all','todo','done'].includes(c.dn))rvc.dn=c.dn;if(Array.isArray(c.mk))rvc.mk=c.mk.filter(m=>MK.includes(m))}const y=u.y||0;if(!window.HJ)[60,300,900].forEach(ms=>setTimeout(()=>{if(Math.abs(scrollY-y)>40)scrollTo(0,y)},ms))}}
 const get=id=>{const o=S.t[id]||{};return{h:(o.h||[]).map(x=>({m:x.m,d:x.d||null,g:(x.g||[]).slice(),n:x.n||''})),m:o.m||''}};
 const sortH=h=>h.sort((a,b)=>(a.d?1:0)-(b.d?1:0)||(a.d&&b.d?a.d.localeCompare(b.d):0));
 const put=(id,o,msg)=>{if(!HJ.kReady){toast('計算の記録を読み込み中です。少し待ってから押してください',false);return}S.h=S.h||[];S.h.push({id,p:S.t[id]?JSON.parse(JSON.stringify(S.t[id])):null,m:msg});if(S.h.length>40)S.h.shift();sortH(o.h);const k={};if(o.h.length)k.h=o.h.map(x=>{const r={m:x.m};if(x.d)r.d=x.d;if(x.g&&x.g.length)r.g=x.g;if(x.n)r.n=x.n;return r});if(o.m)k.m=o.m;if(Object.keys(k).length)S.t[id]=k;else delete S.t[id];changed()};
-const KFS=[['all','すべて'],['xt','穴（×・△）'],['x','×'],['t','△'],['d','D'],['o','○'],['stale',STALE+'日以上空いた・日付なし'],['todo','未着手']];
+const KFS=[['all','すべて'],['x','×'],['t','△'],['d','D'],['o','○'],['stale',STALE+'日以上空いた・日付なし'],['todo','未着手']];
 const GEN=()=>S.genres||['計算ミス','読み間違い','理解不足'];
 const busy=()=>openId||mz||gz||rz||cz||wz||dz||tz;
 const last=id=>{const h=get(id).h;return h.length?h[h.length-1].m:''};
@@ -38,10 +38,9 @@ const lastD=id=>{const h=get(id).h.filter(x=>x.d);return h.length?h[h.length-1].
 const stale=id=>{if(!get(id).h.length)return false;const l=lastD(id);return !l||ago(l)>=STALE};
 const lab=t=>t.tot?t.no.replace('総','総合'):t.no;
 const setSt=s=>{$('#st').textContent=s};
-function vis(t){return visC(t,fb,fr,fsm,fg)}
-function visC(t,fb,fr,fs,fg){if(fb>=0&&t.b!==fb)return false;if(fg&&!get(t.id).h.some(x=>x.g.includes(fg)))return false;if(fr.length&&!fr.includes(t.r))return false;const l=last(t.id);
-const F=Array.isArray(fs)?fs:(fs&&fs!=='all'?[fs]:[]);if(!F.length)return true;/* 複数選んだときは、どれかに当てはまれば出す */
-return F.some(f=>f==='x'?l==='×':f==='t'?l==='△':f==='xt'?(l==='×'||l==='△'):f==='d'?l==='D':f==='o'?l==='○':f==='todo'?!l:f==='stale'?stale(t.id):true)}
+function vis(t){if(fb>=0&&t.b!==fb)return false;if(fg&&!get(t.id).h.some(x=>x.g.includes(fg)))return false;if(fr.length&&!fr.includes(t.r))return false;const l=last(t.id);
+if(!fsm.length)return true;/* 複数選んだときは、どれかに当てはまれば出す */
+return fsm.some(f=>f==='x'?l==='×':f==='t'?l==='△':f==='d'?l==='D':f==='o'?l==='○':f==='todo'?!l:f==='stale'?stale(t.id):true)}
 const inRv=(k,id)=>(S.rv||[]).some(x=>x.k===k&&x.id===id);
 const doneK=(id,a)=>get(id).h.some(x=>x.d&&x.d>=a);
 const doneR=(id,a)=>{const ra=HJ.rApi;return !!ra&&ra.get(id).d.some(d=>d>=a)};
@@ -340,7 +339,7 @@ let tUndo=null;
 function toast(msg,u,fn){tUndo=fn||null;$('#tmsg').textContent=msg;$('#tundo').style.display=(u===false&&!fn)?'none':'';$('#toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>{$('#toast').classList.remove('show');tUndo=null},fn?10000:4000)}
 function changed(){render();dirty=true;setSt(busy()?'未保存（閉じると保存）':'未保存');sched()}
 function sched(){clearTimeout(timer);timer=null;if(!dirty||busy())return;timer=setTimeout(()=>save(false),800)}
-function uiState(){return{fb,fs:fsm.length===1?fsm[0]:'all',fsm,fr,srt,fg,rvf,rvfs,rvfr,rvs,rvsub,rvk,rvt,rvc,y:Math.round(scrollY)}}
+function uiState(){return{fb,fs:fsm.length===1?fsm[0]:(fsm.length===2&&fsm.includes('x')&&fsm.includes('t'))?'xt':'all',fsm,fr,srt,fg,rvsub,rvk,rvt,rvc,y:Math.round(scrollY)}}
 function build(){return HJ.build()}
 HJ.kBusy=()=>!!busy();HJ.kSave=hard=>{if(dirty&&(hard||!busy())){save(true);return true}return false};
 async function save(force){if(!force&&busy())return;memoSave();missNote();if(!dirty)return;dirty=false;timer=null;S.saved=Date.now();S.ui=uiState();
@@ -365,8 +364,6 @@ if(d.act==='wkall'){wsel=null;wz=1;wView();return}
 if(cz&&d.act==='evadd'){const v=(($('#evIn')||{}).value||'').trim();if(!v){toast('予定の名前を入れてください',false);return}const E=evs();(E[cz]=E[cz]||[]).push(v);gChanged('予定を追加しました');return}
 if(cz&&d.act==='evdel'){const E=evs(),a=E[cz]||[];a.splice(+d.i,1);if(!a.length)delete E[cz];gChanged('予定を削除しました');return}
 if(d.cm!=null){if(+d.cm===0){cY=0}else{const x=new Date(cY,cM+(+d.cm),1);cY=x.getFullYear();cM=x.getMonth()}render();return}
-if(d.rvf){const f=d.rvf,tg=a=>f==='all'?[]:a.includes(f)?a.filter(x=>x!==f):a.concat(f);if(rvk==='k')rvfs=tg(rvfs);else rvfr=tg(rvfr);render();keepUI();return}
-if(d.rvs){rvs=d.rvs;render();keepUI();return}
 if(d.rvkind){rvk=d.rvkind;rvo=false;rvp='';rvcp='';render();keepUI();return}
 if(d.rvpop!=null){rvp=rvp===d.rvpop?'':d.rvpop;render();return}
 if(d.rvpv!=null){const a=rvt[rvp];if(!a)return;if(d.rvpv==='')a.length=0;else{const i=a.indexOf(d.rvpv);if(i>=0)a.splice(i,1);else a.push(d.rvpv);if(a.length===(rvp==='w'?3:4))a.length=0}render();keepUI();return}
