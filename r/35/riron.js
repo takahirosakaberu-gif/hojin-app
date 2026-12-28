@@ -125,8 +125,6 @@ if('wclose' in d){$('#wpop').hidden=true;$('#kpop').hidden=true;return}
 if('kbtn' in d){$('#kpop').hidden=!$('#kpop').hidden;$('#wpop').hidden=true;return}
 if('kf' in d){if(d.kf==='')ksel=[];else{const i=ksel.indexOf(d.kf);if(i>=0)ksel.splice(i,1);else ksel.push(d.kf);if(ksel.length===4)ksel=[]}render();return}
 if('wf' in d){if(d.wf==='')wsel=[];else{const i=wsel.indexOf(d.wf);if(i>=0)wsel.splice(i,1);else wsel.push(d.wf);if(wsel.length===3)wsel=[]}render();return}
-if(d.r){if(d.r==='min-')rmin=Math.max(0,rmin-1);if(d.r==='min+')rmin=Math.min(rmax>=99?20:rmax,rmin+1);if(d.r==='max-')rmax=rmax>=99?Math.max(rmin,10):Math.max(rmin,rmax-1);if(d.r==='max+')rmax=rmax>=10?99:rmax+1;render();return}
-if(d.rp){const p=d.rp.split('-');rmin=+p[0];rmax=+p[1];render();return}
 if('xo' in d){xO=!xO;render();return}
 if('rqe' in d){rqe=!rqe;render();return}
 if('low' in d){hideLow=!hideLow;render();return}
@@ -136,7 +134,6 @@ if(d.act&&openId){const id=openId,o=get(id);
 if(d.act==='opick'){openId=null;calY=0;pickView(id);return}
 if(d.act==='close'){closeSheet();return}
 if(d.act==='del'){o.d.splice(o.d.indexOf(d.d),1);put(id,o,id+' の '+md(d.d)+' を削除');toast(id+' の '+md(d.d)+' を削除しました')}
-if(d.act==='adddate'){const v=$('#dIn').value;if(/^\d{4}-\d\d-\d\d$/.test(v)){o.d.push(v);put(id,o,id+' に '+md(v)+' を追加');toast(id+' に '+md(v)+' を追加しました')}}
 if(d.act==='cm'&&o.c>0){o.c--;put(id,o,id+' の引継ぎ回数を減らす')}
 if(d.act==='cp'){o.c++;put(id,o,id+' の引継ぎ回数を増やす')}
 if(d.act==='pr'){o.p=+d.v;put(id,o,id+' の優先度を変更')}

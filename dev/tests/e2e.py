@@ -99,6 +99,9 @@ with sync_playwright() as pw:
     check(pg.locator('#kapp [data-wvm]').count()==2 and pg.locator('#kapp [data-wvm="w"]').get_attribute('aria-pressed')=='true' and pg.locator('#kapp [data-wk]').count()>5,'「さらに見る」で週ごと（最初）と月ごとの切り替え');pg.screenshot(path=SH+'/5e_benkyo_shu.png')
     pg.locator('#kapp [data-wvm="m"]').click();pg.wait_for_timeout(300);sh=pg.inner_text('#kapp #sheet')
     check(pg.locator('#kapp [data-wm]').count()>=4 and pg.locator('#kapp [data-wm][aria-pressed="true"]').count()==1 and ('合計 '+mt) in sh,'月ごと：月の棒が並び、表示中の月の合計がカレンダーの月の合計（'+mt+'）と同じ');pg.screenshot(path=SH+'/5f_benkyo_tsuki.png')
+    tot=pg.evaluate("(()=>{const X=HJ.k().st,a=Object.entries(X.d).filter(([d])=>d>='2026-09'&&d<'2027-09').concat(Object.entries(X.w).filter(([d])=>d>='2026-09'&&d<'2027-09'));return a.reduce((n,[,o])=>n+(o.k||0)+(o.r||0)+(o.l||0),0)})()")
+    fm=lambda n:(str(n//60)+'時間'+(str(n%60)+'分' if n%60 else '')) if n>=60 else str(n)+'分'
+    check(('2026年9月〜2027年8月の合計　'+fm(tot)) in pg.inner_text('#kapp #sheet .ptot'),'月ごとの画面に2026年9月〜2027年8月の合計（'+fm(tot)+'）')
     pg.locator('#kapp [data-wm]').first.click();pg.wait_for_timeout(300);check(pg.locator('#kapp [data-wm]').first.get_attribute('aria-pressed')=='true' and '2026年9月' in pg.inner_text('#kapp #sheet'),'月の棒を押すと内訳がその月に切り替わる')
     pg.locator('#kapp [data-wvm="w"]').click();pg.wait_for_timeout(300);pg.locator('#kapp #sheet [data-wd]').click();pg.wait_for_timeout(300);check('の勉強時間' in pg.inner_text('#kapp #sheet h3') and '〜' in pg.inner_text('#kapp #sheet h3'),'週ごとから「この週の1日ごとを見る」')
     pg.locator('#kapp [data-act="close"]').first.click();pg.wait_for_timeout(300);check(not pg.locator('#kapp #ov').is_visible() and pg.evaluate("1"),'閉じると元のカレンダーに戻る')
