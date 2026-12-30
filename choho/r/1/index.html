@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>朝報綴</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="朝報綴"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161514"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=BIZ+UDPMincho:wght@400;700&family=BIZ+UDPGothic:wght@400;700&display=swap"><link rel="stylesheet" href="style.css?v=1"></head><body class="booting">
+<header class="bar gut"><div class="in">
+  <a class="logo" href="#">朝報綴</a>
+  <a class="nb" id="n-home" href="#">一面</a>
+  <a class="nb" id="n-sum" href="#">要約版</a>
+  <a class="nb" id="n-sp" href="#specials">特別版</a>
+  <a class="nb" id="n-arc" href="#archive">過去の号</a>
+  <button id="sync" type="button">☁︎</button>
+</div></header>
+<main class="gut"><div id="app" class="in"></div></main>
+<button class="backbtn" id="back" type="button" hidden aria-label="一つ前のページに戻る"><span>‹</span>戻る</button>
+<div id="boot">
+<div id="splash"><p>読み込んでいます…</p></div>
+<form id="setup" hidden autocomplete="off">
+<h1>朝報<span>綴</span></h1>
+<p>記事の保存先（GitHubの非公開リポジトリ）につなぎます。最初の一回だけの設定です。</p>
+<label>GitHubのユーザー名<input id="ghOwner" required autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="例：yamada-taro"></label>
+<label>データ用リポジトリ名<input id="ghRepo" required autocapitalize="off" autocorrect="off" spellcheck="false" value="choho-data"></label>
+<label>トークン<input id="ghToken" required type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…"></label>
+<p class="snote">トークンはこの端末の中にだけ保存され、GitHubとの通信以外には使いません。このアプリは記事を読むだけなので、トークンの権限は「Contents：Read-only（読み取りのみ）」で足ります。</p>
+<button class="go" type="submit">接続して記事を読み込む</button>
+<button class="cancel" id="suCancel" type="button" hidden>やめて戻る</button>
+<p id="setupMsg" role="status"></p>
+</form>
+</div>
+<dialog id="syncDlg" aria-labelledby="sdT">
+<h2 id="sdT">記事の受け取り</h2>
+<dl><dt>受け取り元</dt><dd id="sdRepo"></dd><dt>最後の確認</dt><dd id="sdLast"></dd><dt>最新の号</dt><dd id="sdNew"></dd><dt>状態</dt><dd id="sdState" role="status"></dd><dt>アプリの版</dt><dd id="sdVer"></dd></dl>
+<div class="sdb"><button id="sdPull" class="pri" type="button">今すぐ受け取る</button><button id="sdSetup" type="button">接続設定をやり直す</button><button id="sdClose" type="button">閉じる</button></div>
+<h3>アプリの版を切り替える</h3><div class="vl" id="vList"></div>
+</dialog>
+<script src="boot.js?v=1"></script>
+</body></html>

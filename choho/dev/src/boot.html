@@ -1,0 +1,20 @@
+<div id="boot">
+<div id="splash"><p>読み込んでいます…</p></div>
+<form id="setup" hidden autocomplete="off">
+<h1>朝報<span>綴</span></h1>
+<p>記事の保存先（GitHubの非公開リポジトリ）につなぎます。最初の一回だけの設定です。</p>
+<label>GitHubのユーザー名<input id="ghOwner" required autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="例：yamada-taro"></label>
+<label>データ用リポジトリ名<input id="ghRepo" required autocapitalize="off" autocorrect="off" spellcheck="false" value="choho-data"></label>
+<label>トークン<input id="ghToken" required type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…"></label>
+<p class="snote">トークンはこの端末の中にだけ保存され、GitHubとの通信以外には使いません。このアプリは記事を読むだけなので、トークンの権限は「Contents：Read-only（読み取りのみ）」で足ります。</p>
+<button class="go" type="submit">接続して記事を読み込む</button>
+<button class="cancel" id="suCancel" type="button" hidden>やめて戻る</button>
+<p id="setupMsg" role="status"></p>
+</form>
+</div>
+<dialog id="syncDlg" aria-labelledby="sdT">
+<h2 id="sdT">記事の受け取り</h2>
+<dl><dt>受け取り元</dt><dd id="sdRepo"></dd><dt>最後の確認</dt><dd id="sdLast"></dd><dt>最新の号</dt><dd id="sdNew"></dd><dt>状態</dt><dd id="sdState" role="status"></dd><dt>アプリの版</dt><dd id="sdVer"></dd></dl>
+<div class="sdb"><button id="sdPull" class="pri" type="button">今すぐ受け取る</button><button id="sdSetup" type="button">接続設定をやり直す</button><button id="sdClose" type="button">閉じる</button></div>
+<h3>アプリの版を切り替える</h3><div class="vl" id="vList"></div>
+</dialog>

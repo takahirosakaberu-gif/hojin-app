@@ -1,0 +1,58 @@
+{
+ "id": "week-2026-01-03",
+ "kind": "week",
+ "date": "2026-01-03",
+ "period": {
+  "from": "2026-01-01",
+  "to": "2026-01-03"
+ },
+ "title": "仮の特別版",
+ "summary": "仮の総括。",
+ "timeline": [
+  {
+   "date": "2026-01-02",
+   "genre": "world",
+   "text": "仮の出来事"
+  }
+ ],
+ "sections": [
+  {
+   "genre": "iran",
+   "heading": "仮の章",
+   "body": "仮の本文。\n二段落目。",
+   "points": [
+    "仮の点"
+   ],
+   "sources": []
+  }
+ ],
+ "figures": [
+  {
+   "label": "仮の指標",
+   "unit": "円",
+   "values": [
+    {
+     "date": "2026-01-01",
+     "value": 70
+    },
+    {
+     "date": "2026-01-03",
+     "value": 71
+    }
+   ]
+  }
+ ],
+ "meter": [
+  {
+   "issue": "①仮",
+   "trend": "前進",
+   "text": "仮"
+  }
+ ],
+ "ahead": [
+  {
+   "date": "2026-01-08",
+   "text": "仮の予定"
+  }
+ ]
+}
