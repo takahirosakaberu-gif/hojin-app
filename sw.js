@@ -1,4 +1,4 @@
-const C='hojin-37',CORE=['./','index.html','boot.js?v=37','shell.js?v=37','riron.js?v=37','kmain.js?v=37','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const C='hojin-38',CORE=['./','index.html','boot.js?v=38','shell.js?v=38','riron.js?v=38','kmain.js?v=38','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('hojin-')&&k!==C&&k!=='hojin-fonts'&&k!=='hojin-rel').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 /* fresh: ask the server every time (no-cache), so a just-published 版 is not hidden by the browser's own copy of index.html */

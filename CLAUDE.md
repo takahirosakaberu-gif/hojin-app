@@ -28,6 +28,7 @@
 # 2. dev/VERSION を1つ上げる（画面の「第◯版」になる）
 python3 dev/build.py            # dev/out/ に組み立て
 python3 dev/tests/e2e.py        # 偽物のGitHubで確認。写真は dev/tests/shots/
+python3 dev/tests/yotei.py      # 「やる日」の確認（e2e.py と同時に動かしてよい。共通部分は common.py）
 python3 dev/deploy.py "この版の短い説明"   # 直下へ配置し、r/<版>/ に保存（直近5版）
 git add -A && git commit -m "第◯版：…" && git push
 ```
@@ -47,6 +48,8 @@ git add -A && git commit -m "第◯版：…" && git push
 - `kmain.js`：それ以外のすべて（`#kapp` の shadow DOM 内）
   - 計算と理論問題集は同じ仕組み。本 `BK` の添字 0〜4 と 7 が計算、5〜6 と 8 が理論問題集（`isQ`）
   - 7・8 は「その他」。利用者が「＋ 新規を追加」で入れた項目（テストなど）で、`S.add` に `{id:'x1',q,no,n,tm,del}` で持つ。消しても `del:1` を付けるだけで、idは使い回さない（`addSync()` が `T`・`BY` に反映）
+  - **やる日**（日付ごとの予定）は `S.pl={日付:[{k,id,a:決めた日,mv:移した先}]}`。済かどうかは持たず、`plDn()` が記録から求める（やる日以降の記録、または決めた翌日からやる日までの記録があれば済）。1題につき、まだの予定は1つだけ（`plPut`）。過ぎた日の分を移すと元の日に `mv` の跡を残す。勝手に今日へは移さない
+    - 表示は、カレンダーの一番上 `plSec`、升 `plCell`、日付の画面 `plDay`、問題・理論の画面 `plBox`、復習リストの割り振り `paPanel`（状態は `pa`）
   - 復習リスト・改善ノート（`renderImp`、テストは `S.tests`）・カレンダー・勉強時間（`S.st`）・印刷（`printCal`）
   - シート（下から出る画面）は状態変数（`openId, az, mz, gz, rz, cz, wz, dz, tz`）で管理。`busy()`、`render()` の末尾、`closeSheet()` の3か所をそろえて直す
   - 入力欄の `change` で画面を作り直すとボタンの押下が消えるため、`noSheet=true` の間に `gChanged()` を呼ぶ形にしている
