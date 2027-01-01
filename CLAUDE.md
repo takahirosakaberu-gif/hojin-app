@@ -45,9 +45,10 @@ git add -A && git commit -m "第◯版：…" && git push
 - `nav.html` / `shell.js`：上のタブ（理論・計算・復習・カレンダー）と画面の切り替え（`HJ.show(t)`）。`t` は r, q（理論問題集。タブは「理論」が選択状態）, k, v, c
 - `app.html` / `css.html` / `riron.js`：理論暗記（通常のDOMの `#app`）
 - `kmain.js`：それ以外のすべて（`#kapp` の shadow DOM 内）
-  - 計算と理論問題集は同じ仕組み。本 `BK` の添字 0〜4 が計算、5〜6 が理論問題集（`isQ`）
+  - 計算と理論問題集は同じ仕組み。本 `BK` の添字 0〜4 と 7 が計算、5〜6 と 8 が理論問題集（`isQ`）
+  - 7・8 は「その他」。利用者が「＋ 新規を追加」で入れた項目（テストなど）で、`S.add` に `{id:'x1',q,no,n,tm,del}` で持つ。消しても `del:1` を付けるだけで、idは使い回さない（`addSync()` が `T`・`BY` に反映）
   - 復習リスト・改善ノート（`renderImp`、テストは `S.tests`）・カレンダー・勉強時間（`S.st`）・印刷（`printCal`）
-  - シート（下から出る画面）は状態変数（`openId, mz, gz, rz, cz, wz, dz, tz`）で管理。`busy()`、`render()` の末尾、`closeSheet()` の3か所をそろえて直す
+  - シート（下から出る画面）は状態変数（`openId, az, mz, gz, rz, cz, wz, dz, tz`）で管理。`busy()`、`render()` の末尾、`closeSheet()` の3か所をそろえて直す
   - 入力欄の `change` で画面を作り直すとボタンの押下が消えるため、`noSheet=true` の間に `gChanged()` を呼ぶ形にしている
 - `pwa.css`：iPad用に足した見た目（安全領域、設定画面、☁︎の画面など）
 
