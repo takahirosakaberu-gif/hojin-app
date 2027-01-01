@@ -6,7 +6,7 @@ _k['rv']=[{'k':'k','id':i,'a':'2026-12-15'} for i in ['0-1','0-2','0-3','1-1','5
 store['data.json']=json.dumps(_d,ensure_ascii=False)
 with sync_playwright() as pw:
     b=pw.chromium.launch();ctx=b.new_context(viewport={'width':744,'height':1133});ctx.route('https://api.github.com/**',handle);ctx.clock.set_fixed_time('2026-12-28T05:00:00Z')
-    pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));w=lambda n=250:pg.wait_for_timeout(n)
+    ctx.set_default_timeout(6000);pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));w=lambda n=250:pg.wait_for_timeout(n)
     K=lambda s:pg.locator('#kapp '+s);J=pg.evaluate;tab=lambda t:(pg.click('#tabs [data-tab="%s"]'%t),w());shot=lambda n:pg.screenshot(path=SH+'/8%s.png'%n)
     pl=lambda:J("JSON.parse(JSON.stringify(HJ.k().pl||{}))");ids=lambda d:sorted(x['k']+':'+x['id'] for x in pl().get(d,[]))
     day=lambda n:ctx.clock.set_fixed_time('%sT05:00:00Z'%n);sec=lambda:pg.inner_text('#kapp .pls')
@@ -29,6 +29,11 @@ with sync_playwright() as pw:
     K('[data-rvkind="r"]').click();w();rn=lambda:K('.rows .row').count();r=[rn()];shot('j_riron_filter')
     for v in ['a','q','q']:K('[data-rvsrc="%s"]'%v).click();w();r.append(rn())
     check(r==[4,3,1,4] and '3' in K('[data-rvsrc="a"]').inner_text(),'復習の理論を、理論暗記・理論問題集で絞れる（もう一度押すと解除） '+str(r))
+    # 赤枠を、それぞれの問題の画面から直す
+    K('.mid[data-ropen="2-1"] .nm').click();w();K('#sheet [data-act="rrd"][data-v="1"]').click();w();a=[J("HJ.r().t['2-1'].rd"),K('#sheet [data-act="rrd"][data-v="1"]').get_attribute('aria-pressed'),K('.num.rdy[data-ropen="2-1"]').count()];shot('k_akawaku');K('#sheet [data-act="rrd"][data-v=""]').click();w();a.append(J("HJ.r().t['2-1'].rd||0"));K('#sheet [data-act="rrd"][data-v="1"]').click();w();K('#sheet [data-act="close"]').first.click();w()
+    check(a==[1,'true',1,0],'赤枠：復習リストの理論の画面から付け外しでき、一覧にも出る '+str(a))
+    K('.mid[data-open="5-1"] .nm').click();w();K('#sheet [data-act="qr0"]').click();w();a=[J("HJ.k().qr['5-1']||0")];K('#sheet [data-act="qr1"]').click();w();a.append(J("HJ.k().qr['5-1']||0"));K('#sheet [data-act="close"]').first.click();w();check(a==[0,1],'赤枠：理論問題集の画面から付け外し '+str(a))
+    tab('r');pg.click('#app [data-add="1-2"]');w();R0=lambda v:pg.locator('#app #sheet [data-act="prd"][data-v="%s"]'%v);n0=J("(HJ.r().t['1-2'].d||[]).length");R0('1').click();w();a=[J("HJ.r().t['1-2'].rd"),R0('1').get_attribute('aria-pressed'),J("(HJ.r().t['1-2'].d||[]).length")-n0];shot('l_akawaku_kiroku');pg.locator('#app #sheet [data-act="close"]').first.click();w();check(a==[1,'true',0] and 'rdy' in pg.locator('#app .num[data-rv="1-2"]').get_attribute('class'),'赤枠：「＋ 記録」の画面から付けられ、回数は変わらない '+str(a));tab('v')
     K('[data-rvsrc="q"]').click();w();pg.reload();w(2500);check(rn()==1 and K('[data-rvsrc="q"]').get_attribute('aria-pressed')=='true','開き直しても絞り込みが残る');K('[data-rvkind="k"]').click();w();check(rn()==4,'計算の側には影響しない');K('[data-rvkind="r"]').click();w();K('[data-rvsrc="q"]').click();w();K('[data-rvkind="k"]').click();w()
     tab('c');t=sec();check('0 / 4' in t and '残り' in t and K('.pls .row').count()==4,'カレンダーの一番上に今日やること '+t[:40].replace('\n',' '));shot('c_kyo')
     K('.pls [data-rec="0-1"][data-m="○"]').click();w();K('.pls [data-rrec="1-1"]').click();w();check('2 / 4' in sec() and K('.pls .row.done').count()==2 and 'やる 2/4' in K('.cd[data-cday="2026-12-28"]').inner_text(),'記録するだけで済になり、升にも出る');shot('d_zumi')
@@ -51,5 +56,5 @@ with sync_playwright() as pw:
     tab('r');J("document.querySelector('#app #list [data-open=\"1-2\"]').click()");w();pg.locator('#app #memo').fill('書きかけ');pg.locator('#app #sheet [data-pld="2027-01-04"]').click();w();check(ids('2027-01-04')==['r:1-2'] and 'やる日：1/4' in pg.inner_text('#app #sheet') and pg.input_value('#app #memo')=='書きかけ','理論の画面からも決められ、書きかけのメモも残る '+str([ids('2027-01-04'),'やる日：1/4' in pg.inner_text('#app #sheet'),pg.input_value('#app #memo'),J("HJ.r().t['1-2'].m")]));shot('i_riron')
     pg.fill('#app #sheet [data-pli]','2027-01-06');w();check(ids('2027-01-06')==['r:1-2'],'理論の画面で日付を選ぶ');pg.locator('#app #sheet [data-act="close"]').first.click();w();check('やる日 1/6' in pg.inner_text('#app #r1-2'),'理論ページの行に出る')
     n0=pl();pg.evaluate("HJ.kApi.plSet('r:1-2','2026-12-01')");w();check(pl()==n0,'過ぎた日には入れられない')
-    w(5500);check(json.loads(store['data.json'])['k']['pl']==pl(),'最後の予定まで保存される');check(not errs,'ページのエラーなし '+str(errs[:3]));b.close()
+    w(5500);check([json.loads(store['data.json'])['r']['t'][i].get('rd') for i in ['1-2','2-1']]==[1,1],'赤枠も保存される');check(json.loads(store['data.json'])['k']['pl']==pl(),'最後の予定まで保存される');check(not errs,'ページのエラーなし '+str(errs[:3]));b.close()
 finish()

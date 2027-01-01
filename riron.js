@@ -63,7 +63,7 @@ function sheet(id){openId=id;const t=T.find(x=>x.id===id),o=get(id);
 $('#sheet').innerHTML='<button class="close" data-act="close">閉じる</button><h3>'+id+'　'+esc(t.n)+'</h3><div class="sub">'+(t.ch+1)+' '+CH[t.ch][0]+'　・　計 '+(o.c+o.d.length)+'回'+(HASRK?'　・　ランク '+(RK[id]?esc(RK[id]):'外')+(RKN[id]?'（'+esc(RKN[id])+'）':''):'')+'</div>'
 +'<h4>周回記録（間違えた日付はタップで削除）</h4><div class="sline">'+(o.d.length?o.d.map((d,i)=>'<span class="rec"><button class="stamp" data-act="del" data-d="'+d+'" aria-label="'+md(d)+'を削除">'+md(d)+' ×</button><small>'+(o.c+i+1)+'回目</small></span>').join(''):'<span class="sub">日付つきの記録はまだありません</span>')+'</div>'
 +'<div class="sline" style="margin-top:10px"><button class="btn" data-act="opick">＋ 日付を選んで追加</button></div>'
-+'<h4>取り組めるか（赤枠）</h4><div class="sline"><button class="btn" data-act="rd1" aria-pressed="'+!!o.rd+'">取り組める</button><button class="btn" data-act="rd0" aria-pressed="'+!o.rd+'">まだ</button></div>'
++'<h4>赤枠（取り組めるか）</h4><div class="sline"><button class="btn" data-act="rd1" aria-pressed="'+!!o.rd+'">取り組める</button><button class="btn" data-act="rd0" aria-pressed="'+!o.rd+'">まだ</button></div>'
 +(window.HJ&&HJ.kApi&&HJ.kApi.plBox?HJ.kApi.plBox('r',id,'sline'):'')
 +'<h4>ノート引継ぎ回数（日付なし）</h4><div class="sline step"><button class="btn" data-act="cm" aria-label="減らす">−</button><b>'+o.c+'</b><button class="btn" data-act="cp" aria-label="増やす">＋</button></div>'
 +'<h4>重さ</h4><div class="sline">'+[['','未設定'],['軽','軽'],['中','中'],['重','重']].map(s=>'<button class="btn" data-act="wt" data-v="'+s[0]+'" aria-pressed="'+(o.w===s[0])+'">'+s[1]+'</button>').join('')+'</div>'
@@ -84,6 +84,7 @@ for(let dd=1;dd<=dim;dd++){const d=calY+'-'+pad(calM+1)+'-'+pad(dd),w=new Date(c
 $('#sheet').innerHTML='<button class="close" data-act="close">閉じる</button><h3>'+id+'　'+esc(t.n)+'</h3><div class="sub">日付を押すと記録されます（次で'+(o.c+o.d.length+1)+'回目）。赤丸の記録済の日付を押すと外せます。</div>'
 +'<h4>すぐ選ぶ</h4><div class="pk">'+q+'</div>'
 +'<h4>カレンダーから選ぶ</h4><div class="cal"><div class="calh"><button data-act="cal" data-v="-1">‹ '+(pm.getMonth()+1)+'月</button><b>'+calY+'年'+(calM+1)+'月</b><button data-act="cal" data-v="1"'+(isCur?' disabled':'')+'>'+(nm.getMonth()+1)+'月 ›</button></div><div class="calg">'+WD.split('').map((w,i)=>'<span class="wdh'+(i===0?' su':i===6?' sa':'')+'">'+w+'</span>').join('')+c+'</div></div>'
++'<h4>赤枠（取り組めるか）</h4><div class="sline"><button class="btn" data-act="prd" data-v="1" aria-pressed="'+!!o.rd+'">取り組める</button><button class="btn" data-act="prd" data-v="" aria-pressed="'+!o.rd+'">まだ</button></div>'
 +'<h4>これまでの記録（日付つき）</h4>'+(o.d.length?'<div class="pkl">'+o.d.slice().sort().map((d,i)=>[d,i]).reverse().map(([d,i])=>'<div class="pkr"><b>'+md(d)+'（'+WD[pd(d).getDay()]+'）</b><span>'+(o.c+i+1)+'回目</span><button class="btn" data-act="pkdel" data-d="'+d+'">消去</button></div>').join('')+'</div>':'<p class="sub">まだありません</p>')
 +'<div style="margin-top:12px"><button class="lnk" data-act="pkdetail">この題の詳細（回数・メモ）を開く</button></div>';
 $('#ov').classList.add('show')}
@@ -95,6 +96,7 @@ if(!ds.length)h+='<p class="empty">まだ日付つきの記録はありません
 ds.forEach(d=>{const x=pd(d),m=x.getFullYear()+'年'+(x.getMonth()+1)+'月';if(m!==mo){mo=m;const n=ds.filter(e=>{const y=pd(e);return y.getFullYear()+'年'+(y.getMonth()+1)+'月'===m}).reduce((a,e)=>a+by[e].length,0);h+='<div class="lg-m">'+m+'　計'+n+'回</div>'}
 h+='<div class="lg-d"><div><span class="stamp'+(d===today()?' now':'')+'">'+md(d)+'</span><span class="wd">（'+WD[x.getDay()]+'）'+by[d].length+'題</span></div><div>'+by[d].sort((a,b)=>a.t.ch-b.t.ch||T.indexOf(a.t)-T.indexOf(b.t)).map(e=>'<button class="lg-i" data-open="'+e.t.id+'"><b>'+e.t.id+'</b><span>'+esc(e.t.n)+'</span><span class="k">'+e.k+'回目</span></button>').join('')+'</div></div>'});
 $('#sheet').innerHTML=h;$('#ov').classList.add('show')}
+function setRd(id,on){const o=get(id);if(!!o.rd===on)return;if(on)o.rd=1;else delete o.rd;put(id,o,id+' の赤枠を'+(on?'つける':'外す'))}
 function closeSheet(){logOpen=false;pickId=null;memoSave();openId=null;$('#ov').classList.remove('show');if(dirty){setSt('未保存');sched()}}
 function memoSave(){if(!openId)return;const ta=$('#memo');if(!ta)return;const o=get(openId);if(ta.value!==o.m){o.m=ta.value;put(openId,o,openId+' のメモを編集')}}
 function undoLast(){const h=(S.h||[]).pop();if(!h)return;if(h.p)S.t[h.id]=h.p;else delete S.t[h.id];changed();toast('取り消しました：'+h.m,false)}
@@ -114,6 +116,7 @@ if(d.pls){memoSave();HJ.kApi.plSet(d.pls,d.pld);return}
 if(d.add){calY=0;pickView(d.add);return}
 if(pickId&&d.act==='cal'){const x=new Date(calY,calM+(+d.v),1);calY=x.getFullYear();calM=x.getMonth();pickView(pickId);return}
 if(pickId&&d.act==='pkdel'){const id=pickId,o=get(id),i=o.d.indexOf(d.d);if(i>=0){o.d.splice(i,1);put(id,o,id+' の '+md(d.d)+' を削除');toast(id+' の '+md(d.d)+' の記録を消しました')}pickView(id);return}
+if(pickId&&d.act==='prd'){setRd(pickId,!!d.v);return}
 if(pickId&&d.act==='pk'){pickDate(pickId,d.d);return}
 if(pickId&&d.act==='pkin'){const v=$('#pIn').value;if(/^\d{4}-\d\d-\d\d$/.test(v)&&v<=today())pickDate(pickId,v);return}
 if(pickId&&d.act==='pkdetail'){const id=pickId;pickId=null;sheet(id);return}
@@ -148,7 +151,7 @@ document.addEventListener('click',e=>{const p=$('#wpop');if(p&&!p.hidden&&!e.tar
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty)save(true)});
 $('#app').addEventListener('change',e=>{if(e.target.dataset.pli!=null){memoSave();HJ.kApi.plSet(e.target.dataset.pli,e.target.value);return}if(e.target.id==='memo'){nsh=true;try{memoSave()}finally{nsh=false}}if(e.target.id==='faS'){fA=e.target.value;if(fA==='todo'){rmin=0;rmax=99}render()}if(e.target.id==='frS'){fR=e.target.value;render()}if(e.target.id==='rminS'){rmin=+e.target.value;if(rmax<rmin)rmax=rmin;render()}if(e.target.id==='rmaxS'){rmax=+e.target.value;if(rmin>rmax)rmin=rmax;render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(openId||pickId||logOpen))closeSheet()});
-if(window.HJ)HJ.rApi={T,CH,get,stale,dead,tot,RK,rerender:()=>render(),rec(id,d){const o=get(id),i=o.d.indexOf(d);if(i>=0){o.d.splice(i,1);put(id,o,id+' の '+md(d)+' を外す');return false}o.d.push(d);put(id,o,id+' に '+md(d)+' を記録');return true}};
+if(window.HJ)HJ.rApi={T,CH,get,stale,dead,tot,RK,rerender:()=>render(),setRd,rec(id,d){const o=get(id),i=o.d.indexOf(d);if(i>=0){o.d.splice(i,1);put(id,o,id+' の '+md(d)+' を外す');return false}o.d.push(d);put(id,o,id+' に '+md(d)+' を記録');return true}};
 render();setSt('読み込み中…');
 (async()=>{try{art=(window.claude&&window.claude.use)?await window.claude.use('artifact'):null}catch(e){art=null}
 if(!art){try{const l=JSON.parse(localStorage.getItem(LS)||'null');if(l&&l.t&&(l.saved||0)>(S.saved||0)){S=l;render()}}catch(e){}setSt('この端末に保存')}
