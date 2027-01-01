@@ -19,6 +19,8 @@ let sy=null;addEventListener('scroll',()=>{clearTimeout(sy);sy=setTimeout(()=>{t
 {const tp=document.getElementById('totop');if(tp){const ut=()=>{tp.hidden=scrollY<400};tp.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));addEventListener('scroll',ut,{passive:true});ut()}}
 HJ.flush=hard=>{(HJ.kSave&&HJ.kSave(hard))||(HJ.rSave&&HJ.rSave(hard))};
 addEventListener('pagehide',()=>HJ.flush(true));addEventListener('beforeunload',()=>HJ.flush(true));addEventListener('blur',()=>HJ.flush(false));document.documentElement.addEventListener('mouseleave',()=>HJ.flush(false));
+/* かぶせ画面が出ている間に上の帯を押したら、画面を閉じるだけにする（帯の下の幕を押したのと同じ） */
+document.getElementById('tabs').addEventListener('click',e=>{const k=document.getElementById('kapp').shadowRoot,o=[document.getElementById('ov'),k&&k.getElementById('ov')].find(x=>x&&x.classList.contains('show'));if(o){e.stopPropagation();e.preventDefault();o.click()}},true);
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b&&b.dataset.tab!==HJ.tab)HJ.show(b.dataset.tab)});
 addEventListener('hashchange',()=>{const t=H2T[location.hash]||null;if(t&&t!==HJ.tab)HJ.show(t)});
 }

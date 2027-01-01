@@ -50,6 +50,10 @@ git add -A && git commit -m "第◯版：…" && git push
   - 復習リスト・改善ノート（`renderImp`、テストは `S.tests`）・カレンダー・勉強時間（`S.st`）・印刷（`printCal`）
   - シート（下から出る画面）は状態変数（`openId, az, mz, gz, rz, cz, wz, dz, tz`）で管理。`busy()`、`render()` の末尾、`closeSheet()` の3か所をそろえて直す
   - 入力欄の `change` で画面を作り直すとボタンの押下が消えるため、`noSheet=true` の間に `gChanged()` を呼ぶ形にしている
+- **画面上端のぼやけ（iPadOS 26）**：上の帯 `#tabs` がいつも画面の上端にあり、上端に触れる固定の要素がほかに無いときだけ、ぼやけずに色で塗られる（推測を含む）。崩さないこと
+  - かぶせ画面・幕（`.ov`、`.busy`、`#syncDlg::backdrop`）は `inset:0` にせず、帯の下（`--tabh`）から出す
+  - スクロールを止めるのは `html` だけ。`body` も `overflow:hidden` にすると帯が画面の外へ飛ぶ
+  - `e2e.py` の「上端：…」がこれを確認している
 - `pwa.css`：iPad用に足した見た目（安全領域、設定画面、☁︎の画面など）
 
 ## 記録の決まりごと
